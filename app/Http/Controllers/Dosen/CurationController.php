@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dosen\CurateWorkRequest;
 use App\Models\User;
 use App\Models\Work;
+use App\Notifications\ThesisCuratedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -60,6 +61,11 @@ class CurationController extends Controller
             'curated_by' => $user->id,
             'curated_at' => now(),
         ]);
+
+        $work->loadMissing('user');
+        if ($work->user) {
+            $work->user->notify(new ThesisCuratedNotification($work, $user->name));
+        }
 
         $message = $validated['status'] === CurationStatus::Approved->value
             ? 'Media skripsi disetujui dan dipublikasikan ke katalog.'

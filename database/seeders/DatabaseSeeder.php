@@ -16,6 +16,7 @@ use App\Models\Review;
 use App\Models\Skill;
 use App\Models\User;
 use App\Models\Work;
+use App\Notifications\ThesisCuratedNotification;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -530,5 +531,7 @@ class DatabaseSeeder extends Seeder
             'comment' => 'Tantangan levelnya runtut untuk pengenalan Python pertama kali di kelas X.',
             'is_academic' => false,
         ]);
+
+        $raka->notify(new ThesisCuratedNotification($algovis, $dosenRasim->name));
     }
 }

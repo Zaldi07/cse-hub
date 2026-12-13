@@ -10,6 +10,7 @@ use App\Http\Controllers\Dosen\TalentController as DosenTalentController;
 use App\Http\Controllers\Mahasiswa\AchievementController;
 use App\Http\Controllers\Mahasiswa\PortfolioController;
 use App\Http\Controllers\Mahasiswa\WorkController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\OpportunityController as PublicOpportunityController;
 use App\Http\Controllers\Public\ReviewController;
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/karya/{work:slug}/unduh', [WorkCatalogController::class, 'download'])->name('works.download');
     Route::post('/karya/{work:slug}/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('/notifikasi/{notificationId}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::middleware(['role:mahasiswa,admin'])->group(function (): void {
         Route::patch('/profil-saya', [PortfolioController::class, 'updateProfile'])->name('mahasiswa.profile.update');

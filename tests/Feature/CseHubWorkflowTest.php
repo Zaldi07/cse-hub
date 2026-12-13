@@ -102,6 +102,15 @@ test('dosen can curate thesis media and non-dosen is forbidden', function () {
 
     expect($work->fresh()->status)->toBe(CurationStatus::Rejected)
         ->and($work->fresh()->curation_note)->toContain('panduan');
+
+    $student = $work->user;
+    expect($student->unreadNotifications()->count())->toBe(1);
+
+    $this->actingAs($student)
+        ->post(route('notifications.read-all'))
+        ->assertRedirect();
+
+    expect($student->fresh()->unreadNotifications()->count())->toBe(0);
 });
 
 test('mahasiswa can apply for asprak and dosen can review application', function () {

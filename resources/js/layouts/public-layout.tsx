@@ -1,23 +1,25 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Bell,
+    CheckCircle2,
     LogOut,
     Menu,
     Moon,
     Settings,
     Sun,
-    User as UserIcon,
+    XCircle,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CseBrand } from '@/components/cse/brand-mark';
 import { FlashToaster } from '@/components/cse/flash-toaster';
 import { PublicFooter } from '@/components/cse/public-footer';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -31,9 +33,9 @@ import {
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, logout, register } from '@/routes';
+import notificationsRoutes from '@/routes/notifications';
 import opportunities from '@/routes/opportunities';
-import profile from '@/routes/profile';
-import { edit as editProfileSettings } from '@/routes/profile';
+import profile, { edit as editProfileSettings } from '@/routes/profile';
 import talent from '@/routes/talent';
 import works from '@/routes/works';
 
@@ -58,7 +60,7 @@ type PublicLayoutProps = {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
     const page = usePage();
-    const { auth } = page.props;
+    const { auth, notifications } = page.props;
     const hasHero = page.component === 'welcome';
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const [activeSection, setActiveSection] = useState<string>('#beranda');
@@ -254,83 +256,225 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                         </Button>
 
                         {auth.user ? (
-                            <div className="hidden items-center gap-2 sm:flex">
-                                <Button
-                                    asChild
-                                    className={cn(
-                                        'rounded-full px-5 transition-colors',
-                                        isOverHero &&
-                                            'bg-white text-zinc-950 hover:bg-white/90',
-                                    )}
-                                >
-                                    <Link
-                                        href={
-                                            isMahasiswa
-                                                ? profile.me()
-                                                : dashboard()
-                                        }
-                                    >
-                                        <span
-                                            className="size-1.5 rounded-full bg-emerald-500"
-                                            aria-hidden="true"
-                                        />
-                                        {isMahasiswa
-                                            ? 'Profil Saya'
-                                            : auth.user.role === 'umum'
-                                              ? 'Katalog'
-                                              : 'Dashboard'}
-                                    </Link>
-                                </Button>
+                            <div className="hidden items-center gap-1.5 sm:flex">
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
                                         <Button
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            aria-label="Menu akun"
+                                            aria-label="Notifikasi"
                                             className={cn(
-                                                'rounded-full',
+                                                'relative rounded-full transition-colors',
                                                 isOverHero
-                                                    ? 'text-white/90 hover:bg-white/15 hover:text-white'
+                                                    ? 'text-white/85 hover:bg-white/15 hover:text-white'
                                                     : 'text-muted-foreground hover:text-foreground',
                                             )}
                                         >
-                                            <UserIcon className="size-4" />
+                                            <Bell className="size-4" />
+                                            {(notifications?.unreadCount ?? 0) >
+                                            0 ? (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute top-2 right-2 size-2 rounded-full bg-primary ring-2 ring-background"
+                                                />
+                                            ) : null}
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                         align="end"
-                                        className="w-52"
+                                        className="w-80 p-0"
                                     >
-                                        <DropdownMenuLabel className="font-normal">
-                                            <p className="truncate text-sm font-medium">
+                                        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+                                            <span className="text-xs font-semibold text-foreground">
+                                                Notifikasi
+                                            </span>
+                                            {(notifications?.unreadCount ?? 0) >
+                                            0 ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        router.post(
+                                                            notificationsRoutes.readAll.url(),
+                                                        )
+                                                    }
+                                                    className="cursor-pointer text-[11px] font-medium text-primary hover:underline"
+                                                >
+                                                    Tandai dibaca
+                                                </button>
+                                            ) : null}
+                                        </div>
+
+                                        <div className="max-h-80 overflow-y-auto">
+                                            {(notifications?.items.length ??
+                                                0) === 0 ? (
+                                                <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+                                                    Belum ada notifikasi baru.
+                                                </p>
+                                            ) : (
+                                                notifications?.items.map(
+                                                    (item) => {
+                                                        const isApproved =
+                                                            item.data.status ===
+                                                            'approved';
+
+                                                        return (
+                                                            <button
+                                                                key={item.id}
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    router.post(
+                                                                        notificationsRoutes.read.url(
+                                                                            item.id,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                className={cn(
+                                                                    'flex w-full cursor-pointer items-start gap-3 border-b border-border/60 px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-muted/50',
+                                                                    !item.read_at &&
+                                                                        'bg-primary/[0.04]',
+                                                                )}
+                                                            >
+                                                                <span
+                                                                    className={cn(
+                                                                        'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full',
+                                                                        isApproved
+                                                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                                                            : 'bg-destructive/15 text-destructive',
+                                                                    )}
+                                                                >
+                                                                    {isApproved ? (
+                                                                        <CheckCircle2 className="size-3.5" />
+                                                                    ) : (
+                                                                        <XCircle className="size-3.5" />
+                                                                    )}
+                                                                </span>
+                                                                <div className="min-w-0 flex-1">
+                                                                    <p className="text-xs font-semibold text-foreground">
+                                                                        {
+                                                                            item
+                                                                                .data
+                                                                                .title
+                                                                        }
+                                                                    </p>
+                                                                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
+                                                                        {
+                                                                            item
+                                                                                .data
+                                                                                .message
+                                                                        }
+                                                                    </p>
+                                                                    <p className="mt-1 text-[10px] text-muted-foreground/80">
+                                                                        {
+                                                                            item.created_at_human
+                                                                        }
+                                                                    </p>
+                                                                </div>
+                                                                {!item.read_at ? (
+                                                                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                                                                ) : null}
+                                                            </button>
+                                                        );
+                                                    },
+                                                )
+                                            )}
+                                        </div>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <button
+                                            type="button"
+                                            aria-label="Menu akun"
+                                            className="relative ml-1 cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                        >
+                                            <Avatar className="size-9 border border-border/70">
+                                                <AvatarImage
+                                                    src={
+                                                        auth.user.avatar ??
+                                                        undefined
+                                                    }
+                                                    alt={auth.user.name}
+                                                />
+                                                <AvatarFallback className="text-xs font-semibold">
+                                                    {auth.user.name
+                                                        .slice(0, 2)
+                                                        .toUpperCase()}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                            <span
+                                                aria-hidden="true"
+                                                className="absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-background"
+                                            />
+                                        </button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        align="end"
+                                        className="w-60 rounded-2xl p-2"
+                                    >
+                                        <div className="flex flex-col items-center px-3 pt-3 pb-4 text-center">
+                                            <div className="relative">
+                                                <Avatar className="size-12 border border-border">
+                                                    <AvatarImage
+                                                        src={
+                                                            auth.user.avatar ??
+                                                            undefined
+                                                        }
+                                                        alt={auth.user.name}
+                                                    />
+                                                    <AvatarFallback className="text-sm font-semibold">
+                                                        {auth.user.name
+                                                            .slice(0, 2)
+                                                            .toUpperCase()}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="absolute right-0 bottom-0 size-3 rounded-full bg-emerald-500 ring-2 ring-popover"
+                                                />
+                                            </div>
+                                            <p className="mt-2.5 text-sm font-semibold text-foreground">
                                                 {auth.user.name}
                                             </p>
-                                            <p className="truncate text-xs text-muted-foreground">
-                                                {auth.user.email}
-                                            </p>
-                                        </DropdownMenuLabel>
-                                        <DropdownMenuSeparator />
-                                        {isMahasiswa ? (
-                                            <DropdownMenuItem asChild>
-                                                <Link href={profile.me()}>
-                                                    <UserIcon className="mr-2 size-4" />
-                                                    Profil Portofolio
-                                                </Link>
-                                            </DropdownMenuItem>
-                                        ) : null}
-                                        <DropdownMenuItem asChild>
-                                            <Link href={editProfileSettings()}>
-                                                <Settings className="mr-2 size-4" />
-                                                Pengaturan Akun
+                                        </div>
+
+                                        <DropdownMenuItem
+                                            asChild
+                                            className="cursor-pointer rounded-lg px-3 py-2 text-sm"
+                                        >
+                                            <Link
+                                                href={
+                                                    isMahasiswa
+                                                        ? profile.me()
+                                                        : auth.user.role ===
+                                                            'umum'
+                                                          ? works.index()
+                                                          : dashboard()
+                                                }
+                                            >
+                                                {isMahasiswa
+                                                    ? 'Profil Portofolio'
+                                                    : auth.user.role === 'umum'
+                                                      ? 'Katalog Karya'
+                                                      : 'Dashboard'}
                                             </Link>
                                         </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            asChild
+                                            className="cursor-pointer rounded-lg px-3 py-2 text-sm"
+                                        >
+                                            <Link href={editProfileSettings()}>
+                                                <Settings className="mr-2 size-4 text-muted-foreground" />
+                                                Pengaturan
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator className="my-1.5" />
                                         <DropdownMenuItem
                                             onClick={() =>
                                                 router.post(logout.url())
                                             }
-                                            className="text-destructive focus:text-destructive"
+                                            className="cursor-pointer rounded-lg px-3 py-2 text-sm text-destructive focus:text-destructive"
                                         >
                                             <LogOut className="mr-2 size-4" />
                                             Keluar
