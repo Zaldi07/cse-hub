@@ -11,6 +11,7 @@ use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -69,8 +70,19 @@ class PortfolioController extends Controller
             'applications' => $applications,
             'isOwner' => $isOwner,
             'categories' => $isOwner ? Category::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
-            'allSkills' => $isOwner ? Skill::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
             'workTypes' => $isOwner ? $workTypes : [],
+        ]);
+    }
+
+    public function edit(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->load(['skills:id,name,slug']);
+
+        return Inertia::render('Mahasiswa/EditProfile', [
+            'profile' => $user,
+            'allSkills' => Skill::query()->orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
@@ -81,7 +93,21 @@ class PortfolioController extends Controller
         $validated = $request->validated();
 
         $skillIds = $validated['skill_ids'] ?? null;
-        unset($validated['skill_ids']);
+        unset($validated['skill_ids'], $validated['avatar']);
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar && str_starts_with($user->avatar, '/storage/')) {
+                $relativePath = substr($user->avatar, strlen('/storage/'));
+                if ($relativePath !== '' && Storage::disk('public')->exists($relativePath)) {
+                    Storage::disk('public')->delete($relativePath);
+                }
+            }
+
+            $stored = $request->file('avatar')?->store('avatars', 'public');
+            if ($stored) {
+                $validated['avatar'] = '/storage/'.$stored;
+            }
+        }
 
         $user->update($validated);
 
@@ -90,7 +116,7 @@ class PortfolioController extends Controller
         }
 
         return redirect()
-            ->back()
+            ->route('profile.show', $user->username ?? $user->id)
             ->with('toast', ['type' => 'success', 'message' => 'Profil portofolio berhasil diperbarui.']);
     }
 }

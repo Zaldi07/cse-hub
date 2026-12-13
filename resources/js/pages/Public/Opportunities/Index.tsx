@@ -23,8 +23,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { cn } from '@/lib/utils';
 import { login } from '@/routes';
 import opportunitiesRoutes from '@/routes/opportunities';
 import type { OpportunityItem } from '@/types';
@@ -118,41 +118,38 @@ export default function OpportunitiesIndex({
                         className="flex w-full max-w-sm items-center gap-2"
                     >
                         <div className="relative flex-1">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari mata kuliah, posisi, mitra..."
-                                className="pl-9"
+                                className="h-10 rounded-lg bg-card pr-4 pl-10"
                             />
                         </div>
-                        <Button type="submit" variant="secondary">
+                        <Button
+                            type="submit"
+                            className="h-10 rounded-lg px-5 text-xs font-semibold"
+                        >
                             Cari
                         </Button>
                     </form>
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center gap-2">
-                    {[
-                        { value: '', label: 'Semua' },
-                        { value: 'asprak', label: 'Asisten Praktikum' },
-                        { value: 'alumni', label: 'Loker Alumni' },
-                    ].map((tab) => (
-                        <button
-                            key={tab.value || 'all'}
-                            type="button"
-                            onClick={() => applyFilter({ type: tab.value })}
-                            className={cn(
-                                'cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-                                filters.type === tab.value
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                            )}
-                        >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
+                <Tabs
+                    value={filters.type || 'all'}
+                    onValueChange={(value) =>
+                        applyFilter({ type: value === 'all' ? '' : value })
+                    }
+                    className="mt-6"
+                >
+                    <TabsList>
+                        <TabsTrigger value="all">Semua</TabsTrigger>
+                        <TabsTrigger value="asprak">
+                            Asisten Praktikum
+                        </TabsTrigger>
+                        <TabsTrigger value="alumni">Loker Alumni</TabsTrigger>
+                    </TabsList>
+                </Tabs>
 
                 <div className="mt-8">
                     {opportunities.data.length === 0 ? (

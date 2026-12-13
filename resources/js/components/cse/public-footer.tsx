@@ -45,7 +45,7 @@ export function PublicFooter() {
             className="text-white"
             style={{
                 background:
-                    'linear-gradient(180deg, var(--background) 0%, color-mix(in oklch, var(--background) 80%, var(--primary)) 18%, var(--primary) 38%, var(--chart-3) 62%, var(--chart-5) 82%, oklch(0.15 0.045 264) 100%)',
+                    'linear-gradient(180deg, var(--background) 0%, color-mix(in oklch, var(--background) 80%, var(--primary)) 18%, var(--primary) 38%, var(--chart-3) 60%, var(--chart-5) 82%, oklch(0.28 0.12 265) 100%)',
             }}
         >
             <div className="mx-auto max-w-7xl px-6 pt-32 pb-10 sm:pt-40 lg:px-10 lg:pt-48">

@@ -7,6 +7,7 @@ import {
     Moon,
     Settings,
     Sun,
+    User,
     XCircle,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -32,7 +33,7 @@ import {
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
-import { dashboard, home, login, logout, register } from '@/routes';
+import { dashboard, home, login, logout } from '@/routes';
 import notificationsRoutes from '@/routes/notifications';
 import opportunities from '@/routes/opportunities';
 import profile, { edit as editProfileSettings } from '@/routes/profile';
@@ -41,6 +42,7 @@ import works from '@/routes/works';
 
 const heroNavLinks = [
     { label: 'Beranda', href: '#beranda' },
+    { label: 'Tentang', href: '#tentang' },
     { label: 'Karya', href: '#karya' },
     { label: 'Dampak', href: '#dampak' },
     { label: 'Talenta', href: '#talenta' },
@@ -104,6 +106,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
         const sectionIds = [
             'beranda',
+            'tentang',
             'karya',
             'dampak',
             'talenta',
@@ -257,7 +260,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
                         {auth.user ? (
                             <div className="hidden items-center gap-1.5 sm:flex">
-                                <DropdownMenu>
+                                <DropdownMenu modal={false}>
                                     <DropdownMenuTrigger asChild>
                                         <Button
                                             type="button"
@@ -382,7 +385,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                     </DropdownMenuContent>
                                 </DropdownMenu>
 
-                                <DropdownMenu>
+                                <DropdownMenu modal={false}>
                                     <DropdownMenuTrigger asChild>
                                         <button
                                             type="button"
@@ -453,8 +456,9 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                                           : dashboard()
                                                 }
                                             >
+                                                <User className="mr-2 size-4 text-muted-foreground" />
                                                 {isMahasiswa
-                                                    ? 'Profil Portofolio'
+                                                    ? 'Profil'
                                                     : auth.user.role === 'umum'
                                                       ? 'Katalog Karya'
                                                       : 'Dashboard'}
@@ -483,30 +487,16 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                 </DropdownMenu>
                             </div>
                         ) : (
-                            <div className="hidden items-center gap-2 sm:flex">
-                                <Button
-                                    asChild
-                                    variant="ghost"
-                                    className={cn(
-                                        'rounded-full px-4 text-[13px] transition-colors',
-                                        isOverHero
-                                            ? 'text-white/85 hover:bg-white/15 hover:text-white'
-                                            : 'text-muted-foreground hover:text-foreground',
-                                    )}
-                                >
-                                    <Link href={login()}>Masuk</Link>
-                                </Button>
-                                <Button
-                                    asChild
-                                    className={cn(
-                                        'rounded-full px-5 text-[13px] font-semibold transition-colors',
-                                        isOverHero &&
-                                            'bg-white text-zinc-950 hover:bg-white/90',
-                                    )}
-                                >
-                                    <Link href={register()}>Daftar</Link>
-                                </Button>
-                            </div>
+                            <Button
+                                asChild
+                                className={cn(
+                                    'hidden rounded-full px-5 text-[13px] font-semibold transition-colors sm:inline-flex',
+                                    isOverHero &&
+                                        'bg-white text-zinc-950 hover:bg-white/90',
+                                )}
+                            >
+                                <Link href={login()}>Masuk</Link>
+                            </Button>
                         )}
 
                         <Sheet
@@ -625,25 +615,14 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                                 </Button>
                                             </>
                                         ) : (
-                                            <>
-                                                <Button
-                                                    asChild
-                                                    variant="outline"
-                                                    className="w-full rounded-full"
-                                                >
-                                                    <Link href={login()}>
-                                                        Masuk
-                                                    </Link>
-                                                </Button>
-                                                <Button
-                                                    asChild
-                                                    className="w-full rounded-full"
-                                                >
-                                                    <Link href={register()}>
-                                                        Daftar
-                                                    </Link>
-                                                </Button>
-                                            </>
+                                            <Button
+                                                asChild
+                                                className="w-full rounded-full"
+                                            >
+                                                <Link href={login()}>
+                                                    Masuk
+                                                </Link>
+                                            </Button>
                                         )}
                                     </div>
                                 </div>

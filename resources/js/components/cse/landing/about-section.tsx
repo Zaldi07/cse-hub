@@ -20,6 +20,12 @@ const aboutPoints = [
         description:
             'Data portofolio, prestasi, dan sertifikasi untuk riset serta akreditasi.',
     },
+    {
+        number: '04',
+        title: 'Asprak & Karier Alumni',
+        description:
+            'Peluang asisten praktikum dan lowongan alumni terhubung langsung ke portofolio.',
+    },
 ] as const;
 
 export function AboutSection() {
@@ -46,7 +52,7 @@ export function AboutSection() {
                                 <MaskedLineReveal delay={0.04}>
                                     Tentang{' '}
                                     <span className="text-primary">
-                                        CSE.hub
+                                        CSE.HUB
                                     </span>
                                 </MaskedLineReveal>
                             }

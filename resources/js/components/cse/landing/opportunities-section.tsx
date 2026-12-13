@@ -4,7 +4,7 @@ import { ScrollReveal } from '@/components/cse/motion-reveal';
 import { OpportunityCard } from '@/components/cse/opportunity-card';
 import type { CareerOpening } from '@/components/cse/opportunity-card';
 import { SectionHeading } from '@/components/cse/section-heading';
-import { cn } from '@/lib/utils';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import opportunities from '@/routes/opportunities';
 
 const careerOpenings: readonly CareerOpening[] = [
@@ -125,35 +125,23 @@ export function OpportunitiesSection() {
                             subtitle="Peluang asisten praktikum dan karier alumni terhubung dengan portofolio CSE.hub."
                         />
 
-                        <div
-                            role="tablist"
-                            aria-label="Filter lowongan"
-                            className="flex flex-wrap items-center justify-center gap-2 pt-1"
+                        <Tabs
+                            value={openingFilter}
+                            onValueChange={(value) =>
+                                setOpeningFilter(
+                                    value as 'all' | 'asprak' | 'alumni',
+                                )
+                            }
+                            className="items-center pt-1"
                         >
-                            {filterTabs.map((tab) => {
-                                const isActive = openingFilter === tab.key;
-
-                                return (
-                                    <button
-                                        key={tab.key}
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={isActive}
-                                        onClick={() =>
-                                            setOpeningFilter(tab.key)
-                                        }
-                                        className={cn(
-                                            'cursor-pointer rounded-full px-5 py-2 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                            isActive
-                                                ? 'bg-primary text-primary-foreground shadow-xs'
-                                                : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                                        )}
-                                    >
+                            <TabsList>
+                                {filterTabs.map((tab) => (
+                                    <TabsTrigger key={tab.key} value={tab.key}>
                                         {tab.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                                    </TabsTrigger>
+                                ))}
+                            </TabsList>
+                        </Tabs>
                     </div>
                 </ScrollReveal>
 

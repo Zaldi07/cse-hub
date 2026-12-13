@@ -9,7 +9,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import profile from '@/routes/profile';
 import talentRoutes from '@/routes/talent';
 import type { SkillItem, TalentProfileItem } from '@/types';
@@ -75,60 +81,54 @@ export default function TalentIndex({
                         subtitle="Temukan mahasiswa Pendidikan Ilmu Komputer berdasarkan keahlian, portofolio karya, dan prestasi."
                     />
 
-                    <form
-                        onSubmit={submitSearch}
-                        className="flex w-full max-w-sm items-center gap-2"
-                    >
-                        <div className="relative flex-1">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama, NIM, minat..."
-                                className="pl-9"
-                            />
-                        </div>
-                        <Button type="submit" variant="secondary">
-                            Cari
-                        </Button>
-                    </form>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => applyFilters({ skill: '' })}
-                        className={cn(
-                            'cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-                            filters.skill === ''
-                                ? 'bg-primary text-primary-foreground'
-                                : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                        )}
-                    >
-                        Semua Keahlian
-                    </button>
-                    {skills.map((skill) => (
-                        <button
-                            key={skill.id}
-                            type="button"
-                            onClick={() =>
+                    <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+                        <Select
+                            value={filters.skill || 'all'}
+                            onValueChange={(value) =>
                                 applyFilters({
-                                    skill:
-                                        filters.skill === skill.slug
-                                            ? ''
-                                            : skill.slug,
+                                    skill: value === 'all' ? '' : value,
                                 })
                             }
-                            className={cn(
-                                'cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-colors',
-                                filters.skill === skill.slug
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                            )}
                         >
-                            {skill.name}
-                        </button>
-                    ))}
+                            <SelectTrigger className="h-10 w-full rounded-lg bg-card sm:w-[200px]">
+                                <SelectValue placeholder="Semua Keahlian" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Semua Keahlian
+                                </SelectItem>
+                                {skills.map((skill) => (
+                                    <SelectItem
+                                        key={skill.id}
+                                        value={skill.slug}
+                                    >
+                                        {skill.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        <form
+                            onSubmit={submitSearch}
+                            className="flex w-full items-center gap-2 sm:w-auto sm:min-w-[280px]"
+                        >
+                            <div className="relative flex-1">
+                                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="Cari nama, NIM, minat..."
+                                    className="h-10 rounded-lg bg-card pr-4 pl-10"
+                                />
+                            </div>
+                            <Button
+                                type="submit"
+                                className="h-10 rounded-lg px-5 text-xs font-semibold"
+                            >
+                                Cari
+                            </Button>
+                        </form>
+                    </div>
                 </div>
 
                 <div className="mt-8">

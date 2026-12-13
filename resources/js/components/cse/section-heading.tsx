@@ -26,14 +26,7 @@ export function SectionHeading({
                 className,
             )}
         >
-            <span
-                aria-hidden="true"
-                className={cn(
-                    'h-1 w-8 rounded-full bg-primary',
-                    isCenter && 'mx-auto',
-                )}
-            />
-            <h2 className="text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-foreground sm:text-[36px]">
+            <h2 className="text-3xl leading-[1.15] font-semibold tracking-[-0.03em] text-primary sm:text-[36px]">
                 {title}
             </h2>
             {subtitle ? (

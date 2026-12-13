@@ -20,6 +20,7 @@ class UpdatePortfolioProfileRequest extends FormRequest
         $userId = $this->user()?->id;
 
         return [
+            'name' => ['required', 'string', 'max:150'],
             'nim' => ['nullable', 'string', 'max:20', Rule::unique('users', 'nim')->ignore($userId)],
             'angkatan' => ['nullable', 'integer', 'min:2015', 'max:2030'],
             'headline' => ['nullable', 'string', 'max:140'],
@@ -28,6 +29,7 @@ class UpdatePortfolioProfileRequest extends FormRequest
             'github_url' => ['nullable', 'url', 'max:255'],
             'linkedin_url' => ['nullable', 'url', 'max:255'],
             'website_url' => ['nullable', 'url', 'max:255'],
+            'avatar' => ['nullable', 'image', 'max:2048'],
             'skill_ids' => ['nullable', 'array'],
             'skill_ids.*' => ['integer', 'exists:skills,id'],
         ];

@@ -73,7 +73,6 @@ type TalentShowProps = {
     applications: ApplicationItem[];
     isOwner: boolean;
     categories: CategoryItem[];
-    allSkills: SkillItem[];
     workTypes: { value: WorkType; label: string }[];
 };
 
@@ -138,10 +137,8 @@ export default function TalentShow({
     applications,
     isOwner,
     categories,
-    allSkills,
     workTypes,
 }: TalentShowProps) {
-    const [profileDialogOpen, setProfileDialogOpen] = useState(false);
     const [workDialogOpen, setWorkDialogOpen] = useState(false);
     const [editingWork, setEditingWork] = useState<WorkItem | null>(null);
     const [achievementDialogOpen, setAchievementDialogOpen] = useState(false);
@@ -152,28 +149,6 @@ export default function TalentShow({
         (sum, work) => sum + work.downloads_count,
         0,
     );
-
-    const profileForm = useForm<{
-        nim: string;
-        angkatan: string;
-        headline: string;
-        bio: string;
-        location: string;
-        github_url: string;
-        linkedin_url: string;
-        website_url: string;
-        skill_ids: number[];
-    }>({
-        nim: profile.nim ?? '',
-        angkatan: profile.angkatan ? String(profile.angkatan) : '',
-        headline: profile.headline ?? '',
-        bio: profile.bio ?? '',
-        location: profile.location ?? '',
-        github_url: profile.github_url ?? '',
-        linkedin_url: profile.linkedin_url ?? '',
-        website_url: profile.website_url ?? '',
-        skill_ids: profile.skills.map((s) => s.id),
-    });
 
     const workForm = useForm<{
         title: string;
@@ -341,23 +316,6 @@ export default function TalentShow({
         }
     };
 
-    const submitProfile = (event: FormEvent): void => {
-        event.preventDefault();
-        profileForm.patch(mahasiswa.profile.update.url(), {
-            onSuccess: () => setProfileDialogOpen(false),
-        });
-    };
-
-    const toggleSkill = (skillId: number): void => {
-        const exists = profileForm.data.skill_ids.includes(skillId);
-        profileForm.setData(
-            'skill_ids',
-            exists
-                ? profileForm.data.skill_ids.filter((id) => id !== skillId)
-                : [...profileForm.data.skill_ids, skillId],
-        );
-    };
-
     return (
         <>
             <Head title={`${profile.name} | Portofolio CSE.hub`} />
@@ -379,14 +337,11 @@ export default function TalentShow({
 
                     {isOwner ? (
                         <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setProfileDialogOpen(true)}
-                            >
-                                <Pencil className="mr-1.5 size-3.5" />
-                                Edit Profil &amp; Keahlian
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={mahasiswa.profile.edit()}>
+                                    <Pencil className="mr-1.5 size-3.5" />
+                                    Edit Profil &amp; Keahlian
+                                </Link>
                             </Button>
                             <Button
                                 type="button"
@@ -1039,187 +994,6 @@ export default function TalentShow({
                     </aside>
                 </div>
             </section>
-
-            {/* Dialog Edit Profil & Keahlian */}
-            <Dialog
-                open={profileDialogOpen}
-                onOpenChange={setProfileDialogOpen}
-            >
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                    <DialogHeader>
-                        <DialogTitle>Edit Profil Portofolio</DialogTitle>
-                        <DialogDescription>
-                            Perbarui informasi profil, tautan profesional, dan
-                            keahlian Anda untuk direktori Talent Hub.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <form onSubmit={submitProfile} className="space-y-4">
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="nim">NIM</Label>
-                                <Input
-                                    id="nim"
-                                    value={profileForm.data.nim}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'nim',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="angkatan">Angkatan</Label>
-                                <Input
-                                    id="angkatan"
-                                    type="number"
-                                    value={profileForm.data.angkatan}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'angkatan',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <Label htmlFor="headline">Headline Singkat</Label>
-                            <Input
-                                id="headline"
-                                value={profileForm.data.headline}
-                                onChange={(e) =>
-                                    profileForm.setData(
-                                        'headline',
-                                        e.target.value,
-                                    )
-                                }
-                                placeholder="Contoh: Full-stack Developer Laravel & React"
-                            />
-                        </div>
-
-                        <div className="space-y-1.5">
-                            <Label htmlFor="bio">Bio Portofolio</Label>
-                            <Textarea
-                                id="bio"
-                                rows={3}
-                                value={profileForm.data.bio}
-                                onChange={(e) =>
-                                    profileForm.setData('bio', e.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="location">Lokasi</Label>
-                                <Input
-                                    id="location"
-                                    value={profileForm.data.location}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'location',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="github_url">URL GitHub</Label>
-                                <Input
-                                    id="github_url"
-                                    type="url"
-                                    value={profileForm.data.github_url}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'github_url',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div className="space-y-1.5">
-                                <Label htmlFor="linkedin_url">
-                                    URL LinkedIn
-                                </Label>
-                                <Input
-                                    id="linkedin_url"
-                                    type="url"
-                                    value={profileForm.data.linkedin_url}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'linkedin_url',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                            <div className="space-y-1.5">
-                                <Label htmlFor="website_url">URL Website</Label>
-                                <Input
-                                    id="website_url"
-                                    type="url"
-                                    value={profileForm.data.website_url}
-                                    onChange={(e) =>
-                                        profileForm.setData(
-                                            'website_url',
-                                            e.target.value,
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label>Keahlian (Skill Tags)</Label>
-                            <div className="grid grid-cols-2 gap-2 rounded-lg border border-border p-3 sm:grid-cols-3">
-                                {allSkills.map((skill) => {
-                                    const checked =
-                                        profileForm.data.skill_ids.includes(
-                                            skill.id,
-                                        );
-
-                                    return (
-                                        <label
-                                            key={skill.id}
-                                            className="flex cursor-pointer items-center gap-2 text-xs"
-                                        >
-                                            <Checkbox
-                                                checked={checked}
-                                                onCheckedChange={() =>
-                                                    toggleSkill(skill.id)
-                                                }
-                                            />
-                                            <span>{skill.name}</span>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => setProfileDialogOpen(false)}
-                            >
-                                Batal
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={profileForm.processing}
-                            >
-                                Simpan Profil
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
 
             {/* Dialog Tambah/Edit Karya */}
             <Dialog open={workDialogOpen} onOpenChange={setWorkDialogOpen}>

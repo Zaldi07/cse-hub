@@ -25,6 +25,19 @@ test('mahasiswa login redirects to profile-first portfolio', function () {
 
     $this->get(route('profile.me'))
         ->assertRedirect(route('profile.show', 'raka-test'));
+
+    $this->actingAs($mahasiswa)
+        ->get(route('mahasiswa.profile.edit'))
+        ->assertOk();
+
+    $this->actingAs($mahasiswa)
+        ->patch(route('mahasiswa.profile.update'), [
+            'name' => 'Raka Updated',
+            'headline' => 'Fullstack Learner',
+        ])
+        ->assertRedirect(route('profile.show', 'raka-test'));
+
+    expect($mahasiswa->fresh()->name)->toBe('Raka Updated');
 });
 
 test('mahasiswa can create works and achievements while other users cannot modify them', function () {

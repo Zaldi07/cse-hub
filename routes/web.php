@@ -44,6 +44,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/notifikasi/{notificationId}/baca', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::middleware(['role:mahasiswa,admin'])->group(function (): void {
+        Route::get('/profil-saya/edit', [PortfolioController::class, 'edit'])->name('mahasiswa.profile.edit');
         Route::patch('/profil-saya', [PortfolioController::class, 'updateProfile'])->name('mahasiswa.profile.update');
         Route::post('/mahasiswa/karya', [WorkController::class, 'store'])->name('mahasiswa.works.store');
         Route::patch('/mahasiswa/karya/{work}', [WorkController::class, 'update'])->name('mahasiswa.works.update');

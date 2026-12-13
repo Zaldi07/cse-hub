@@ -13,9 +13,9 @@ export function ImpactSection() {
     return (
         <section
             id="dampak"
-            className="flex min-h-[calc(100svh-65px)] scroll-mt-[65px] flex-col justify-center bg-background py-12 lg:py-16"
+            className="flex min-h-[calc(100svh-65px)] scroll-mt-[65px] flex-col bg-background py-8 lg:h-[calc(100svh-65px)] lg:py-10"
         >
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 lg:px-10">
+            <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 lg:gap-8 lg:px-10">
                 <ScrollReveal y={16}>
                     <SectionHeading
                         title={
@@ -30,8 +30,12 @@ export function ImpactSection() {
                     />
                 </ScrollReveal>
 
-                <ScrollReveal delay={0.08} y={20}>
-                    <div className="relative flex min-h-[420px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-zinc-950 p-6 sm:min-h-[460px] sm:p-10 lg:h-[500px] lg:p-12">
+                <ScrollReveal
+                    delay={0.08}
+                    y={20}
+                    className="flex flex-1 flex-col"
+                >
+                    <div className="relative flex min-h-[420px] w-full flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-zinc-950 p-6 sm:min-h-[460px] sm:p-10 lg:min-h-0 lg:p-12">
                         <img
                             src="/images/landing/hero-students.jpg"
                             alt="Kolaborasi mahasiswa Pendidikan Ilmu Komputer saat menguji visualisasi algoritma"

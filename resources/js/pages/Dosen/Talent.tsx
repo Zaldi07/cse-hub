@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import dosen from '@/routes/dosen';
 import profile from '@/routes/profile';
 import type { SkillItem, TalentProfileItem } from '@/types';
@@ -67,55 +67,39 @@ export default function DosenTalent({
                         className="flex w-full max-w-xs items-center gap-2"
                     >
                         <div className="relative flex-1">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari nama atau NIM..."
-                                className="pl-9"
+                                className="h-9 rounded-lg bg-card pr-4 pl-10"
                             />
                         </div>
-                        <Button type="submit" variant="secondary" size="sm">
+                        <Button
+                            type="submit"
+                            size="sm"
+                            className="h-9 rounded-lg px-4 text-xs font-semibold"
+                        >
                             Cari
                         </Button>
                     </form>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        onClick={() => applyFilter('')}
-                        className={cn(
-                            'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
-                            filters.skill === ''
-                                ? 'bg-primary text-primary-foreground'
-                                : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                        )}
-                    >
-                        Semua Skill
-                    </button>
-                    {skills.map((skill) => (
-                        <button
-                            key={skill.id}
-                            type="button"
-                            onClick={() =>
-                                applyFilter(
-                                    filters.skill === skill.slug
-                                        ? ''
-                                        : skill.slug,
-                                )
-                            }
-                            className={cn(
-                                'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
-                                filters.skill === skill.slug
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'border border-border bg-card text-muted-foreground hover:text-foreground',
-                            )}
-                        >
-                            {skill.name}
-                        </button>
-                    ))}
-                </div>
+                <Tabs
+                    value={filters.skill || 'all'}
+                    onValueChange={(value) =>
+                        applyFilter(value === 'all' ? '' : value)
+                    }
+                >
+                    <TabsList className="h-auto flex-wrap justify-start">
+                        <TabsTrigger value="all">Semua Skill</TabsTrigger>
+                        {skills.map((skill) => (
+                            <TabsTrigger key={skill.id} value={skill.slug}>
+                                {skill.name}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                     {talents.data.map((student) => (
