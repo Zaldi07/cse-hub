@@ -14,6 +14,13 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const searchParams =
+        typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search)
+            : null;
+    const prefilledName = searchParams?.get('name') ?? '';
+    const prefilledEmail = searchParams?.get('email') ?? '';
+
     return (
         <>
             <Head title="Register" />
@@ -36,6 +43,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
+                                    defaultValue={prefilledName}
                                     placeholder="Full name"
                                 />
                                 <InputError
@@ -53,6 +61,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
+                                    defaultValue={prefilledEmail}
                                     placeholder="email@example.com"
                                 />
                                 <InputError message={errors.email} />
