@@ -5,7 +5,6 @@ import { OpportunityCard } from '@/components/cse/opportunity-card';
 import type { CareerOpening } from '@/components/cse/opportunity-card';
 import { SectionHeading } from '@/components/cse/section-heading';
 import { cn } from '@/lib/utils';
-import { login } from '@/routes';
 import opportunities from '@/routes/opportunities';
 
 const careerOpenings: readonly CareerOpening[] = [
@@ -20,7 +19,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Kampus UPI, Bandung',
         tint: 'blue',
         icon: 'code',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'asprak' } }),
     },
     {
         id: 'asprak-sda',
@@ -33,7 +32,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Kampus UPI, Bandung',
         tint: 'emerald',
         icon: 'binary',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'asprak' } }),
     },
     {
         id: 'asprak-sbd',
@@ -46,7 +45,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Kampus UPI, Bandung',
         tint: 'amber',
         icon: 'database',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'asprak' } }),
     },
     {
         id: 'alumni-fs',
@@ -59,7 +58,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Bandung, Hybrid',
         tint: 'violet',
         icon: 'briefcase',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'alumni' } }),
     },
     {
         id: 'alumni-guru',
@@ -72,7 +71,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Jawa Barat',
         tint: 'sky',
         icon: 'graduation',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'alumni' } }),
     },
     {
         id: 'alumni-uiux',
@@ -85,7 +84,7 @@ const careerOpenings: readonly CareerOpening[] = [
         location: 'Jakarta / Remote',
         tint: 'rose',
         icon: 'palette',
-        href: login.url(),
+        href: opportunities.index.url({ query: { type: 'alumni' } }),
     },
 ];
 

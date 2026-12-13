@@ -24,7 +24,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/karya', [WorkCatalogController::class, 'index'])->name('works.index');
 Route::get('/karya/{work:slug}', [WorkCatalogController::class, 'show'])->name('works.show');
 Route::get('/talenta', [TalentDirectoryController::class, 'index'])->name('talent.index');
-Route::get('/u/{user:username}', [PortfolioController::class, 'show'])->name('profile.show');
+Route::get('/talenta/{user:username}', [PortfolioController::class, 'show'])->name('profile.show');
 Route::get('/lowongan', [PublicOpportunityController::class, 'index'])->name('opportunities.index');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {

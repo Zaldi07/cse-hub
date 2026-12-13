@@ -10,6 +10,7 @@ import works from '@/routes/works';
 const curatedWorks: CuratedWork[] = [
     {
         id: 'algovis',
+        slug: 'algovis-struktur-data-graf',
         title: 'AlgoVis: Struktur Data & Graf',
         category: 'Media Skripsi',
         author: 'Raka Nugraha',
@@ -23,6 +24,7 @@ const curatedWorks: CuratedWork[] = [
     },
     {
         id: 'pyquest',
+        slug: 'pyquest-python-dasar',
         title: 'PyQuest: Python Dasar',
         category: 'Gim Edukasi',
         author: 'Nadia Kusuma',
@@ -36,6 +38,7 @@ const curatedWorks: CuratedWork[] = [
     },
     {
         id: 'logicgate',
+        slug: 'logicgate-studio',
         title: 'LogicGate Studio',
         category: 'Media Skripsi',
         author: 'Siti Rahmawati',

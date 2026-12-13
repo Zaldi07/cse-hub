@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { ArrowUpRight, BadgeCheck, Download, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { login } from '@/routes';
+import works from '@/routes/works';
 
 export type CuratedWork = {
     id: string;
+    slug?: string;
     title: string;
     category: string;
     author: string;
@@ -30,7 +31,7 @@ export function WorkBentoCard({
 }: WorkBentoCardProps) {
     return (
         <Link
-            href={login()}
+            href={work.slug ? works.show.url(work.slug) : works.index.url()}
             className={cn(
                 'group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-200 hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 className,

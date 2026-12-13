@@ -1,7 +1,7 @@
 import { ScrollReveal } from '@/components/cse/motion-reveal';
 import type { TalentProfile } from '@/components/cse/talent-card';
 import { TalentCarousel } from '@/components/cse/talent-carousel';
-import { login } from '@/routes';
+import profile from '@/routes/profile';
 import talent from '@/routes/talent';
 
 const talentProfiles: TalentProfile[] = [
@@ -13,7 +13,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 4,
         image: '/images/landing/talent-fajar.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('fajar-alamsyah'),
     },
     {
         id: '2203105',
@@ -23,7 +23,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 3,
         image: '/images/landing/work-algovis.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('aulia-zahra'),
     },
     {
         id: '2305118',
@@ -33,7 +33,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 2,
         image: '/images/landing/talent-bagas.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('bagas-hidayat'),
     },
     {
         id: '2201842',
@@ -43,7 +43,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 3,
         image: '/images/landing/student-portrait.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('nadia-kusuma'),
     },
     {
         id: '2104812',
@@ -53,7 +53,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 5,
         image: '/images/landing/lab-impact.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('raka-nugraha'),
     },
     {
         id: '2203410',
@@ -63,7 +63,7 @@ const talentProfiles: TalentProfile[] = [
         achievementsCount: 3,
         image: '/images/landing/hero-students.jpg',
         verified: true,
-        href: login.url(),
+        href: profile.show.url('siti-rahmawati'),
     },
 ];
 
