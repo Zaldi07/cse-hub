@@ -2,6 +2,7 @@ import { ScrollReveal } from '@/components/cse/motion-reveal';
 import type { TalentProfile } from '@/components/cse/talent-card';
 import { TalentCarousel } from '@/components/cse/talent-carousel';
 import { login } from '@/routes';
+import talent from '@/routes/talent';
 
 const talentProfiles: TalentProfile[] = [
     {
@@ -76,7 +77,7 @@ export function TalentSection() {
                 <ScrollReveal y={24}>
                     <TalentCarousel
                         profiles={talentProfiles}
-                        directoryHref={login.url()}
+                        directoryHref={talent.index.url()}
                     />
                 </ScrollReveal>
             </div>

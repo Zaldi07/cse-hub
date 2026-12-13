@@ -6,6 +6,7 @@ import type { CareerOpening } from '@/components/cse/opportunity-card';
 import { SectionHeading } from '@/components/cse/section-heading';
 import { cn } from '@/lib/utils';
 import { login } from '@/routes';
+import opportunities from '@/routes/opportunities';
 
 const careerOpenings: readonly CareerOpening[] = [
     {
@@ -170,7 +171,7 @@ export function OpportunitiesSection() {
 
                 <div className="flex justify-center">
                     <Link
-                        href={login()}
+                        href={opportunities.index()}
                         className="inline-flex items-center rounded-full bg-primary/10 px-6 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         Lihat Semua Lowongan

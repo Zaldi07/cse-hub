@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -24,8 +25,12 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $name = fake()->name();
+
         return [
-            'name' => fake()->name(),
+            'name' => $name,
+            'username' => Str::slug($name).'-'.fake()->unique()->numberBetween(100, 9999),
+            'role' => UserRole::Umum,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
@@ -34,6 +39,39 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function mahasiswa(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Mahasiswa,
+            'nim' => (string) fake()->unique()->numberBetween(2100001, 2509999),
+            'angkatan' => fake()->numberBetween(2021, 2025),
+            'headline' => 'Mahasiswa Pendidikan Ilmu Komputer UPI',
+            'location' => 'Bandung, Indonesia',
+            'is_verified' => true,
+        ]);
+    }
+
+    public function dosen(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Dosen,
+            'nip' => (string) fake()->unique()->numberBetween(197501012000011001, 199512312022032009),
+            'headline' => 'Dosen Pendidikan Ilmu Komputer FPMIPA UPI',
+            'location' => 'Bandung, Indonesia',
+            'is_verified' => true,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Admin,
+            'headline' => 'Admin Program Studi Pendidikan Ilmu Komputer UPI',
+            'location' => 'Bandung, Indonesia',
+            'is_verified' => true,
+        ]);
     }
 
     /**

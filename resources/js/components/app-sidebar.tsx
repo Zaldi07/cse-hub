@@ -1,6 +1,15 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
-import AppLogo from '@/components/app-logo';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Award,
+    Briefcase,
+    CheckSquare,
+    Database,
+    FolderKanban,
+    Globe,
+    LayoutGrid,
+    Users,
+} from 'lucide-react';
+import { CseBrand } from '@/components/cse/brand-mark';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,31 +22,89 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, home } from '@/routes';
+import admin from '@/routes/admin';
+import dosen from '@/routes/dosen';
+import works from '@/routes/works';
 import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
+        title: 'Katalog Publik',
+        href: works.index(),
+        icon: FolderKanban,
     },
     {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
+        title: 'Beranda CSE.hub',
+        href: home(),
+        icon: Globe,
     },
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+    const role = auth.user?.role;
+
+    const mainNavItems: NavItem[] =
+        role === 'admin'
+            ? [
+                  {
+                      title: 'Dashboard Statistik',
+                      href: admin.dashboard(),
+                      icon: LayoutGrid,
+                  },
+                  {
+                      title: 'Verifikasi Akreditasi',
+                      href: admin.accreditation.index(),
+                      icon: Award,
+                  },
+                  {
+                      title: 'Kurasi Skripsi',
+                      href: dosen.curations.index(),
+                      icon: CheckSquare,
+                  },
+                  {
+                      title: 'Master Data',
+                      href: admin.master.index(),
+                      icon: Database,
+                  },
+                  {
+                      title: 'Kelola Lowongan',
+                      href: dosen.opportunities.index(),
+                      icon: Briefcase,
+                  },
+              ]
+            : role === 'dosen'
+              ? [
+                    {
+                        title: 'Dashboard Dosen',
+                        href: dosen.dashboard(),
+                        icon: LayoutGrid,
+                    },
+                    {
+                        title: 'Kurasi Skripsi',
+                        href: dosen.curations.index(),
+                        icon: CheckSquare,
+                    },
+                    {
+                        title: 'Talent Hub Riset',
+                        href: dosen.talent.index(),
+                        icon: Users,
+                    },
+                    {
+                        title: 'Lowongan Asprak',
+                        href: dosen.opportunities.index(),
+                        icon: Briefcase,
+                    },
+                ]
+              : [
+                    {
+                        title: 'Dashboard',
+                        href: dashboard(),
+                        icon: LayoutGrid,
+                    },
+                ];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -45,7 +112,7 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <CseBrand className="h-6" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

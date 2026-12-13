@@ -5,7 +5,7 @@ import { SectionHeading } from '@/components/cse/section-heading';
 import { WorkBentoCard } from '@/components/cse/work-bento-card';
 import type { CuratedWork } from '@/components/cse/work-bento-card';
 import { Button } from '@/components/ui/button';
-import { login } from '@/routes';
+import works from '@/routes/works';
 
 const curatedWorks: CuratedWork[] = [
     {
@@ -74,7 +74,7 @@ export function WorksBentoSection() {
                             asChild
                             className="w-fit rounded-full px-5 text-[13px] font-semibold"
                         >
-                            <Link href={login()}>
+                            <Link href={works.index()}>
                                 Buka Katalog
                                 <ArrowRight
                                     className="size-3.5"

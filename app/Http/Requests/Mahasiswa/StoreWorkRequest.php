@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Requests\Mahasiswa;
+
+use App\Enums\WorkType;
+use App\Models\Work;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StoreWorkRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->can('create', Work::class) ?? false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:160'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'type' => ['required', Rule::enum(WorkType::class)],
+            'is_thesis' => ['boolean'],
+            'summary' => ['nullable', 'string', 'max:280'],
+            'description' => ['required', 'string', 'max:5000'],
+            'demo_url' => ['nullable', 'url', 'max:255'],
+            'repo_url' => ['nullable', 'url', 'max:255'],
+            'primary_language' => ['nullable', 'string', 'max:60'],
+            'thumbnail' => ['nullable', 'image', 'max:2048'],
+            'media_file' => ['nullable', 'file', 'mimes:zip,pdf,rar,7z,html,exe,apk', 'max:20480'],
+        ];
+    }
+}

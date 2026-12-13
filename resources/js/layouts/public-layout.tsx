@@ -1,10 +1,26 @@
-import { Link, usePage } from '@inertiajs/react';
-import { Menu, Moon, Sun } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import {
+    LogOut,
+    Menu,
+    Moon,
+    Settings,
+    Sun,
+    User as UserIcon,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CseBrand } from '@/components/cse/brand-mark';
+import { FlashToaster } from '@/components/cse/flash-toaster';
 import { PublicFooter } from '@/components/cse/public-footer';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
     Sheet,
     SheetContent,
@@ -14,14 +30,26 @@ import {
 } from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
-import { dashboard, home, login, register } from '@/routes';
+import { dashboard, home, login, logout, register } from '@/routes';
+import opportunities from '@/routes/opportunities';
+import profile from '@/routes/profile';
+import { edit as editProfileSettings } from '@/routes/profile';
+import talent from '@/routes/talent';
+import works from '@/routes/works';
 
-const navLinks = [
+const heroNavLinks = [
     { label: 'Beranda', href: '#beranda' },
     { label: 'Karya', href: '#karya' },
     { label: 'Dampak', href: '#dampak' },
     { label: 'Talenta', href: '#talenta' },
     { label: 'Lowongan', href: '#lowongan' },
+] as const;
+
+const portalNavLinks = [
+    { label: 'Beranda', href: home.url() },
+    { label: 'Karya', href: works.index.url() },
+    { label: 'Talent Hub', href: talent.index.url() },
+    { label: 'Lowongan', href: opportunities.index.url() },
 ] as const;
 
 type PublicLayoutProps = {
@@ -37,6 +65,8 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isWithinHero, setIsWithinHero] = useState<boolean>(true);
     const isOverHero = hasHero && isWithinHero;
+    const isMahasiswa = auth.user?.role === 'mahasiswa';
+    const isPortalPage = !hasHero;
 
     useEffect(() => {
         if (!hasHero) {
@@ -110,6 +140,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
     return (
         <div className="min-h-screen bg-background text-foreground">
+            <FlashToaster />
             <header
                 className={cn(
                     'z-40 border-b transition-[background-color,border-color,color,backdrop-filter] duration-300',
@@ -131,40 +162,70 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                         aria-label="Navigasi utama"
                         className="hidden items-center justify-center gap-1 justify-self-center md:flex lg:gap-2"
                     >
-                        {navLinks.map((item) => {
-                            const isActive = activeSection === item.href;
+                        {hasHero
+                            ? heroNavLinks.map((item) => {
+                                  const isActive = activeSection === item.href;
 
-                            return (
-                                <a
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={() => setActiveSection(item.href)}
-                                    className={cn(
-                                        'relative rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors lg:px-4',
-                                        isActive
-                                            ? isOverHero
-                                                ? 'font-semibold text-white'
-                                                : 'font-semibold text-foreground'
-                                            : isOverHero
-                                              ? 'text-white/80 hover:text-white'
-                                              : 'text-muted-foreground hover:text-foreground',
-                                    )}
-                                >
-                                    {item.label}
-                                    {isActive && (
-                                        <span
-                                            aria-hidden="true"
-                                            className={cn(
-                                                'absolute inset-x-3 bottom-0 h-[1.5px] transition-colors lg:inset-x-4',
-                                                isOverHero
-                                                    ? 'bg-white'
-                                                    : 'bg-foreground',
-                                            )}
-                                        />
-                                    )}
-                                </a>
-                            );
-                        })}
+                                  return (
+                                      <a
+                                          key={item.href}
+                                          href={item.href}
+                                          onClick={() =>
+                                              setActiveSection(item.href)
+                                          }
+                                          className={cn(
+                                              'relative rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors lg:px-4',
+                                              isActive
+                                                  ? isOverHero
+                                                      ? 'font-semibold text-white'
+                                                      : 'font-semibold text-foreground'
+                                                  : isOverHero
+                                                    ? 'text-white/80 hover:text-white'
+                                                    : 'text-muted-foreground hover:text-foreground',
+                                          )}
+                                      >
+                                          {item.label}
+                                          {isActive && (
+                                              <span
+                                                  aria-hidden="true"
+                                                  className={cn(
+                                                      'absolute inset-x-3 bottom-0 h-[1.5px] transition-colors lg:inset-x-4',
+                                                      isOverHero
+                                                          ? 'bg-white'
+                                                          : 'bg-foreground',
+                                                  )}
+                                              />
+                                          )}
+                                      </a>
+                                  );
+                              })
+                            : portalNavLinks.map((item) => {
+                                  const isActive =
+                                      item.href === '/'
+                                          ? page.url === '/'
+                                          : page.url.startsWith(item.href);
+
+                                  return (
+                                      <Link
+                                          key={item.href}
+                                          href={item.href}
+                                          className={cn(
+                                              'relative rounded-md px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors lg:px-4',
+                                              isActive
+                                                  ? 'font-semibold text-foreground'
+                                                  : 'text-muted-foreground hover:text-foreground',
+                                          )}
+                                      >
+                                          {item.label}
+                                          {isActive && (
+                                              <span
+                                                  aria-hidden="true"
+                                                  className="absolute inset-x-3 bottom-0 h-[1.5px] bg-foreground lg:inset-x-4"
+                                              />
+                                          )}
+                                      </Link>
+                                  );
+                              })}
                     </nav>
 
                     <div className="flex items-center gap-2 justify-self-end sm:gap-3">
@@ -193,22 +254,90 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                         </Button>
 
                         {auth.user ? (
-                            <Button
-                                asChild
-                                className={cn(
-                                    'hidden rounded-full px-5 transition-colors sm:inline-flex',
-                                    isOverHero &&
-                                        'bg-white text-zinc-950 hover:bg-white/90',
-                                )}
-                            >
-                                <Link href={dashboard()}>
-                                    <span
-                                        className="size-1.5 rounded-full bg-emerald-500"
-                                        aria-hidden="true"
-                                    />
-                                    Dashboard
-                                </Link>
-                            </Button>
+                            <div className="hidden items-center gap-2 sm:flex">
+                                <Button
+                                    asChild
+                                    className={cn(
+                                        'rounded-full px-5 transition-colors',
+                                        isOverHero &&
+                                            'bg-white text-zinc-950 hover:bg-white/90',
+                                    )}
+                                >
+                                    <Link
+                                        href={
+                                            isMahasiswa
+                                                ? profile.me()
+                                                : dashboard()
+                                        }
+                                    >
+                                        <span
+                                            className="size-1.5 rounded-full bg-emerald-500"
+                                            aria-hidden="true"
+                                        />
+                                        {isMahasiswa
+                                            ? 'Profil Saya'
+                                            : auth.user.role === 'umum'
+                                              ? 'Katalog'
+                                              : 'Dashboard'}
+                                    </Link>
+                                </Button>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            aria-label="Menu akun"
+                                            className={cn(
+                                                'rounded-full',
+                                                isOverHero
+                                                    ? 'text-white/90 hover:bg-white/15 hover:text-white'
+                                                    : 'text-muted-foreground hover:text-foreground',
+                                            )}
+                                        >
+                                            <UserIcon className="size-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent
+                                        align="end"
+                                        className="w-52"
+                                    >
+                                        <DropdownMenuLabel className="font-normal">
+                                            <p className="truncate text-sm font-medium">
+                                                {auth.user.name}
+                                            </p>
+                                            <p className="truncate text-xs text-muted-foreground">
+                                                {auth.user.email}
+                                            </p>
+                                        </DropdownMenuLabel>
+                                        <DropdownMenuSeparator />
+                                        {isMahasiswa ? (
+                                            <DropdownMenuItem asChild>
+                                                <Link href={profile.me()}>
+                                                    <UserIcon className="mr-2 size-4" />
+                                                    Profil Portofolio
+                                                </Link>
+                                            </DropdownMenuItem>
+                                        ) : null}
+                                        <DropdownMenuItem asChild>
+                                            <Link href={editProfileSettings()}>
+                                                <Settings className="mr-2 size-4" />
+                                                Pengaturan Akun
+                                            </Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                            onClick={() =>
+                                                router.post(logout.url())
+                                            }
+                                            className="text-destructive focus:text-destructive"
+                                        >
+                                            <LogOut className="mr-2 size-4" />
+                                            Keluar
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </div>
                         ) : (
                             <div className="hidden items-center gap-2 sm:flex">
                                 <Button
@@ -266,11 +395,35 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                                         aria-label="Navigasi seluler"
                                         className="flex flex-col gap-1"
                                     >
-                                        {navLinks.map((item) => {
-                                            const isActive =
-                                                activeSection === item.href;
+                                        {(isPortalPage
+                                            ? portalNavLinks
+                                            : heroNavLinks
+                                        ).map((item) => {
+                                            const isActive = isPortalPage
+                                                ? item.href === '/'
+                                                    ? page.url === '/'
+                                                    : page.url.startsWith(
+                                                          item.href,
+                                                      )
+                                                : activeSection === item.href;
 
-                                            return (
+                                            return isPortalPage ? (
+                                                <Link
+                                                    key={item.href}
+                                                    href={item.href}
+                                                    onClick={() =>
+                                                        setMobileMenuOpen(false)
+                                                    }
+                                                    className={cn(
+                                                        'rounded-md px-3 py-2 text-sm transition-colors',
+                                                        isActive
+                                                            ? 'bg-secondary font-semibold text-foreground'
+                                                            : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground',
+                                                    )}
+                                                >
+                                                    {item.label}
+                                                </Link>
+                                            ) : (
                                                 <a
                                                     key={item.href}
                                                     href={item.href}
@@ -297,14 +450,36 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
                                     <div className="flex flex-col gap-2 border-t border-border pt-4">
                                         {auth.user ? (
-                                            <Button
-                                                asChild
-                                                className="w-full rounded-full"
-                                            >
-                                                <Link href={dashboard()}>
-                                                    Dashboard
-                                                </Link>
-                                            </Button>
+                                            <>
+                                                <Button
+                                                    asChild
+                                                    className="w-full rounded-full"
+                                                >
+                                                    <Link
+                                                        href={
+                                                            isMahasiswa
+                                                                ? profile.me()
+                                                                : dashboard()
+                                                        }
+                                                    >
+                                                        {isMahasiswa
+                                                            ? 'Profil Saya'
+                                                            : 'Dashboard'}
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    className="w-full rounded-full"
+                                                    onClick={() =>
+                                                        router.post(
+                                                            logout.url(),
+                                                        )
+                                                    }
+                                                >
+                                                    Keluar
+                                                </Button>
+                                            </>
                                         ) : (
                                             <>
                                                 <Button

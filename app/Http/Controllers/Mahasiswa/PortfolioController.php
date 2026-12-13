@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Mahasiswa;
+
+use App\Enums\CurationStatus;
+use App\Enums\WorkType;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Mahasiswa\UpdatePortfolioProfileRequest;
+use App\Models\Category;
+use App\Models\Skill;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PortfolioController extends Controller
+{
+    public function me(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        if (! $user->isMahasiswa()) {
+            return redirect($user->role->homePath());
+        }
+
+        return redirect()->route('profile.show', $user->username ?? $user->id);
+    }
+
+    public function show(Request $request, User $user): Response
+    {
+        $viewer = $request->user();
+        $isOwner = $viewer !== null && $viewer->id === $user->id;
+        $canViewUnapproved = $isOwner || ($viewer !== null && ($viewer->isDosen() || $viewer->isAdmin()));
+
+        $user->load(['skills:id,name,slug']);
+
+        $worksQuery = $user->works()
+            ->with(['category:id,name,slug'])
+            ->withCount('reviews')
+            ->latest();
+
+        if (! $canViewUnapproved) {
+            $worksQuery->where('status', CurationStatus::Approved);
+        }
+
+        $achievements = $user->achievements()
+            ->latest('year')
+            ->latest()
+            ->get();
+
+        $applications = $isOwner
+            ? $user->applications()
+                ->with(['opportunity:id,title,slug,type,organization,course_name,location,deadline,is_open'])
+                ->latest()
+                ->get()
+            : [];
+
+        $workTypes = collect(WorkType::cases())->map(fn (WorkType $type): array => [
+            'value' => $type->value,
+            'label' => $type->label(),
+        ])->all();
+
+        return Inertia::render('Public/Talent/Show', [
+            'profile' => $user,
+            'works' => $worksQuery->get(),
+            'achievements' => $achievements,
+            'applications' => $applications,
+            'isOwner' => $isOwner,
+            'categories' => $isOwner ? Category::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
+            'allSkills' => $isOwner ? Skill::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
+            'workTypes' => $isOwner ? $workTypes : [],
+        ]);
+    }
+
+    public function updateProfile(UpdatePortfolioProfileRequest $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $validated = $request->validated();
+
+        $skillIds = $validated['skill_ids'] ?? null;
+        unset($validated['skill_ids']);
+
+        $user->update($validated);
+
+        if (is_array($skillIds)) {
+            $user->skills()->sync($skillIds);
+        }
+
+        return redirect()
+            ->back()
+            ->with('toast', ['type' => 'success', 'message' => 'Profil portofolio berhasil diperbarui.']);
+    }
+}
