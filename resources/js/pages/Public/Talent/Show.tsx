@@ -861,7 +861,7 @@ export default function TalentShow({
 
                     <aside className="self-start lg:sticky lg:top-20 lg:col-span-4">
                         <Card className="overflow-hidden py-0">
-                            <div className="h-24 bg-gradient-to-r from-primary/20 via-primary/10 to-muted" />
+                            <div className="h-24 bg-linear-to-r from-primary/20 via-primary/10 to-muted" />
                             <CardContent className="px-5 pt-0 pb-5">
                                 <div className="-mt-9 flex items-end justify-between">
                                     <Avatar className="size-18 rounded-xl border-4 border-card shadow-xs">

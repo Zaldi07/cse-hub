@@ -44,11 +44,11 @@ export function ImpactSection() {
 
                         <div
                             aria-hidden="true"
-                            className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/15"
+                            className="absolute inset-0 bg-linear-to-r from-black/80 via-black/45 to-black/15"
                         />
                         <div
                             aria-hidden="true"
-                            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
+                            className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent"
                         />
 
                         <blockquote className="relative z-10 max-w-md">

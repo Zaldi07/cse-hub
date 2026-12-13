@@ -37,7 +37,7 @@ export function AboutSection() {
             <div className="mx-auto w-full max-w-7xl px-6 lg:px-10">
                 <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
                     <div className="lg:col-span-5">
-                        <div className="aspect-[10/11] w-full overflow-hidden rounded-2xl border border-border bg-muted">
+                        <div className="aspect-10/11 w-full overflow-hidden rounded-2xl border border-border bg-muted">
                             <img
                                 src="/images/landing/campus-building.jpg"
                                 alt="Gedung Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam UPI Bandung"

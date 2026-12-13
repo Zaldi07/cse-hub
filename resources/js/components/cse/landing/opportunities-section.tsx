@@ -14,7 +14,7 @@ const careerOpenings: readonly CareerOpening[] = [
         organization: 'Lab Komputer FPMIPA',
         title: 'Asprak Pemrograman Internet',
         postedAt: 'Semester Genap',
-        tags: ['Praktikum', 'Semester 4–6', 'Laravel & React', '4 Kuota'],
+        tags: ['Praktikum', 'Semester 4-6', 'Laravel & React', '4 Kuota'],
         highlight: 'Dr. Rasim, M.T.',
         location: 'Kampus UPI, Bandung',
         tint: 'blue',
