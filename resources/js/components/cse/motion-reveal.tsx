@@ -19,6 +19,7 @@ type ScrollRevealProps = {
     y?: number;
     duration?: number;
     amount?: number;
+    once?: boolean;
 };
 
 export function ScrollReveal({
@@ -28,6 +29,7 @@ export function ScrollReveal({
     y = 20,
     duration = 0.65,
     amount = 0.1,
+    once = false,
 }: ScrollRevealProps) {
     const prefersReducedMotion = useReducedMotion() ?? false;
 
@@ -35,7 +37,7 @@ export function ScrollReveal({
         <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount }}
+            viewport={{ once, amount }}
             transition={{
                 duration: prefersReducedMotion ? 0 : duration,
                 delay: prefersReducedMotion ? 0 : delay,
@@ -53,6 +55,7 @@ type MaskedLineRevealProps = {
     className?: string;
     delay?: number;
     duration?: number;
+    once?: boolean;
 };
 
 export function MaskedLineReveal({
@@ -60,9 +63,10 @@ export function MaskedLineReveal({
     className,
     delay = 0,
     duration = 0.7,
+    once = false,
 }: MaskedLineRevealProps) {
     const containerRef = useRef<HTMLSpanElement | null>(null);
-    const isInView = useInView(containerRef, { once: true, amount: 0.1 });
+    const isInView = useInView(containerRef, { once, amount: 0.1 });
     const prefersReducedMotion = useReducedMotion() ?? false;
 
     return (

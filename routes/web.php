@@ -8,8 +8,11 @@ use App\Http\Controllers\Dosen\DashboardController as DosenDashboardController;
 use App\Http\Controllers\Dosen\OpportunityController as DosenOpportunityController;
 use App\Http\Controllers\Dosen\TalentController as DosenTalentController;
 use App\Http\Controllers\Mahasiswa\AchievementController;
+use App\Http\Controllers\Mahasiswa\CvAiController;
+use App\Http\Controllers\Mahasiswa\OrganizationController;
 use App\Http\Controllers\Mahasiswa\PortfolioController;
 use App\Http\Controllers\Mahasiswa\WorkController;
+use App\Http\Controllers\Mahasiswa\WorkExperienceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\OpportunityController as PublicOpportunityController;
@@ -45,6 +48,8 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::middleware(['role:mahasiswa,admin'])->group(function (): void {
         Route::get('/profil-saya/edit', [PortfolioController::class, 'edit'])->name('mahasiswa.profile.edit');
+        Route::get('/profil-saya/cv', [PortfolioController::class, 'cv'])->name('mahasiswa.cv.show');
+        Route::post('/profil-saya/cv/ai-polish', [CvAiController::class, 'polish'])->name('mahasiswa.cv.ai-polish');
         Route::patch('/profil-saya', [PortfolioController::class, 'updateProfile'])->name('mahasiswa.profile.update');
         Route::post('/mahasiswa/karya', [WorkController::class, 'store'])->name('mahasiswa.works.store');
         Route::patch('/mahasiswa/karya/{work}', [WorkController::class, 'update'])->name('mahasiswa.works.update');
@@ -54,6 +59,14 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::post('/mahasiswa/prestasi', [AchievementController::class, 'store'])->name('mahasiswa.achievements.store');
         Route::patch('/mahasiswa/prestasi/{achievement}', [AchievementController::class, 'update'])->name('mahasiswa.achievements.update');
         Route::delete('/mahasiswa/prestasi/{achievement}', [AchievementController::class, 'destroy'])->name('mahasiswa.achievements.destroy');
+
+        Route::post('/mahasiswa/pengalaman', [WorkExperienceController::class, 'store'])->name('mahasiswa.experiences.store');
+        Route::patch('/mahasiswa/pengalaman/{workExperience}', [WorkExperienceController::class, 'update'])->name('mahasiswa.experiences.update');
+        Route::delete('/mahasiswa/pengalaman/{workExperience}', [WorkExperienceController::class, 'destroy'])->name('mahasiswa.experiences.destroy');
+
+        Route::post('/mahasiswa/organisasi', [OrganizationController::class, 'store'])->name('mahasiswa.organizations.store');
+        Route::patch('/mahasiswa/organisasi/{organization}', [OrganizationController::class, 'update'])->name('mahasiswa.organizations.update');
+        Route::delete('/mahasiswa/organisasi/{organization}', [OrganizationController::class, 'destroy'])->name('mahasiswa.organizations.destroy');
 
         Route::post('/lowongan/{opportunity:slug}/lamar', [PublicOpportunityController::class, 'apply'])->name('opportunities.apply');
     });

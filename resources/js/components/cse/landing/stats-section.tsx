@@ -10,7 +10,7 @@ const animatedStats: readonly AnimatedStatItem[] = [
         suffix: '+',
         label: 'Mahasiswa Aktif',
         description: 'Angkatan 2022–2025 terdaftar.',
-        image: '/images/landing/hero-students2.jpg',
+        image: '/images/landing/hero-students.jpg',
         imageAlt:
             'Mahasiswa Pendidikan Ilmu Komputer FPMIPA UPI berdiskusi bersama',
     },
@@ -46,11 +46,11 @@ export function StatsSection() {
                     <SectionHeading
                         title={
                             <>
-                                <span className="text-primary">CSE.hub</span>{' '}
-                                dalam Angka
+                                Ekosistem{' '}
+                                <span className="text-primary">CSE.hub</span>
                             </>
                         }
-                        subtitle="Data mahasiswa aktif, karya terpublikasi, dan alumni terdaftar."
+                        subtitle="Sebaran mahasiswa aktif, karya terpublikasi, dan alumni yang terhimpun di Prodi Pilkom UPI."
                     />
                 </ScrollReveal>
 

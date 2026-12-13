@@ -6,6 +6,7 @@ import {
     Briefcase,
     Download,
     ExternalLink,
+    FileText,
     FolderGit2,
     Github,
     Globe,
@@ -17,10 +18,16 @@ import {
     RefreshCw,
     Star,
     Trash2,
+    Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { EmptyState } from '@/components/cse/empty-state';
+import {
+    formatMonthYear,
+    OrganizationsTab,
+    WorkExperiencesTab,
+} from '@/components/cse/profile-experience-tabs';
 import { StatusBadge } from '@/components/cse/status-badge';
 import type { StatusVariant } from '@/components/cse/status-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -56,8 +63,10 @@ import type {
     AchievementItem,
     ApplicationItem,
     CategoryItem,
+    OrganizationItem,
     SkillItem,
     User,
+    WorkExperienceItem,
     WorkItem,
     WorkType,
 } from '@/types';
@@ -70,6 +79,8 @@ type TalentShowProps = {
     profile: ProfileUser;
     works: WorkItem[];
     achievements: AchievementItem[];
+    workExperiences: WorkExperienceItem[];
+    organizations: OrganizationItem[];
     applications: ApplicationItem[];
     isOwner: boolean;
     categories: CategoryItem[];
@@ -134,6 +145,8 @@ export default function TalentShow({
     profile,
     works,
     achievements,
+    workExperiences,
+    organizations,
     applications,
     isOwner,
     categories,
@@ -343,6 +356,12 @@ export default function TalentShow({
                                     Edit Profil &amp; Keahlian
                                 </Link>
                             </Button>
+                            <Button asChild variant="outline" size="sm">
+                                <Link href={mahasiswa.cv.show()}>
+                                    <FileText className="mr-1.5 size-3.5" />
+                                    Buat CV ATS
+                                </Link>
+                            </Button>
                             <Button
                                 type="button"
                                 size="sm"
@@ -359,9 +378,15 @@ export default function TalentShow({
                     <div className="space-y-6 lg:col-span-8">
                         <Tabs defaultValue="karya" className="w-full">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <TabsList>
+                                <TabsList className="h-auto flex-wrap justify-start">
                                     <TabsTrigger value="karya">
                                         Karya ({works.length})
+                                    </TabsTrigger>
+                                    <TabsTrigger value="pengalaman">
+                                        Pengalaman ({workExperiences.length})
+                                    </TabsTrigger>
+                                    <TabsTrigger value="organisasi">
+                                        Organisasi ({organizations.length})
                                     </TabsTrigger>
                                     <TabsTrigger value="prestasi">
                                         Prestasi &amp; Sertifikasi (
@@ -817,6 +842,20 @@ export default function TalentShow({
                                     )}
                                 </TabsContent>
                             ) : null}
+
+                            <TabsContent value="pengalaman" className="mt-4">
+                                <WorkExperiencesTab
+                                    experiences={workExperiences}
+                                    isOwner={isOwner}
+                                />
+                            </TabsContent>
+
+                            <TabsContent value="organisasi" className="mt-4">
+                                <OrganizationsTab
+                                    organizations={organizations}
+                                    isOwner={isOwner}
+                                />
+                            </TabsContent>
                         </Tabs>
                     </div>
 
@@ -931,6 +970,86 @@ export default function TalentShow({
                                                     {skill.name}
                                                 </Badge>
                                             ))}
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                {workExperiences.length > 0 ? (
+                                    <div className="mt-4 space-y-2.5 border-t border-border/70 pt-4">
+                                        <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                            Pengalaman Kerja
+                                        </h2>
+                                        <div className="space-y-2.5">
+                                            {workExperiences
+                                                .slice(0, 3)
+                                                .map((exp) => (
+                                                    <div
+                                                        key={exp.id}
+                                                        className="flex items-start gap-2.5 text-xs"
+                                                    >
+                                                        <Briefcase className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-foreground">
+                                                                {exp.role}
+                                                            </p>
+                                                            <p className="text-muted-foreground">
+                                                                {exp.company}
+                                                            </p>
+                                                            <p className="text-[11px] text-muted-foreground/80">
+                                                                {formatMonthYear(
+                                                                    exp.start_date,
+                                                                )}{' '}
+                                                                –{' '}
+                                                                {exp.is_current
+                                                                    ? 'Sekarang'
+                                                                    : formatMonthYear(
+                                                                          exp.end_date,
+                                                                      ) ||
+                                                                      'Selesai'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                {organizations.length > 0 ? (
+                                    <div className="mt-4 space-y-2.5 border-t border-border/70 pt-4">
+                                        <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                                            Organisasi
+                                        </h2>
+                                        <div className="space-y-2.5">
+                                            {organizations
+                                                .slice(0, 3)
+                                                .map((org) => (
+                                                    <div
+                                                        key={org.id}
+                                                        className="flex items-start gap-2.5 text-xs"
+                                                    >
+                                                        <Users className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-foreground">
+                                                                {org.position}
+                                                            </p>
+                                                            <p className="text-muted-foreground">
+                                                                {org.name}
+                                                            </p>
+                                                            <p className="text-[11px] text-muted-foreground/80">
+                                                                {formatMonthYear(
+                                                                    org.start_date,
+                                                                )}{' '}
+                                                                –{' '}
+                                                                {org.is_current
+                                                                    ? 'Sekarang'
+                                                                    : formatMonthYear(
+                                                                          org.end_date,
+                                                                      ) ||
+                                                                      'Selesai'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ))}
                                         </div>
                                     </div>
                                 ) : null}

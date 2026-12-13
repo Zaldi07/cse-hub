@@ -65,6 +65,36 @@ export type WorkItem = {
     created_at: string;
 };
 
+export type EmploymentType =
+    | 'magang'
+    | 'penuh_waktu'
+    | 'paruh_waktu'
+    | 'asisten'
+    | 'freelance';
+
+export type WorkExperienceItem = {
+    id: number;
+    role: string;
+    company: string;
+    employment_type: EmploymentType;
+    location: string | null;
+    start_date: string;
+    end_date: string | null;
+    is_current: boolean;
+    description: string | null;
+};
+
+export type OrganizationItem = {
+    id: number;
+    name: string;
+    position: string;
+    location: string | null;
+    start_date: string;
+    end_date: string | null;
+    is_current: boolean;
+    description: string | null;
+};
+
 export type AchievementItem = {
     id: number;
     title: string;

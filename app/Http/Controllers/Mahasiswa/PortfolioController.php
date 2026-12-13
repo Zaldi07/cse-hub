@@ -51,6 +51,16 @@ class PortfolioController extends Controller
             ->latest()
             ->get();
 
+        $workExperiences = $user->workExperiences()
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->get();
+
+        $organizations = $user->organizations()
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->get();
+
         $applications = $isOwner
             ? $user->applications()
                 ->with(['opportunity:id,title,slug,type,organization,course_name,location,deadline,is_open'])
@@ -67,10 +77,48 @@ class PortfolioController extends Controller
             'profile' => $user,
             'works' => $worksQuery->get(),
             'achievements' => $achievements,
+            'workExperiences' => $workExperiences,
+            'organizations' => $organizations,
             'applications' => $applications,
             'isOwner' => $isOwner,
             'categories' => $isOwner ? Category::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
             'workTypes' => $isOwner ? $workTypes : [],
+        ]);
+    }
+
+    public function cv(Request $request): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $user->load(['skills:id,name,slug']);
+
+        $works = $user->works()
+            ->with(['category:id,name,slug'])
+            ->latest()
+            ->get();
+
+        $achievements = $user->achievements()
+            ->latest('year')
+            ->latest()
+            ->get();
+
+        $workExperiences = $user->workExperiences()
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->get();
+
+        $organizations = $user->organizations()
+            ->orderByDesc('is_current')
+            ->orderByDesc('start_date')
+            ->get();
+
+        return Inertia::render('Mahasiswa/CvBuilder', [
+            'profile' => $user,
+            'works' => $works,
+            'achievements' => $achievements,
+            'workExperiences' => $workExperiences,
+            'organizations' => $organizations,
+            'geminiConfigured' => (string) config('services.gemini.api_key', '') !== '',
         ]);
     }
 

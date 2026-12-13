@@ -7,8 +7,10 @@ use App\Models\Achievement;
 use App\Models\Application;
 use App\Models\Category;
 use App\Models\Opportunity;
+use App\Models\Organization;
 use App\Models\User;
 use App\Models\Work;
+use App\Models\WorkExperience;
 
 test('mahasiswa login redirects to profile-first portfolio', function () {
     $mahasiswa = User::factory()->mahasiswa()->create([
@@ -178,4 +180,95 @@ test('admin can verify achievements and export accreditation csv while non-admin
 
     $exportResponse->assertOk();
     expect($exportResponse->headers->get('content-type'))->toContain('text/csv');
+});
+
+test('mahasiswa can manage work experiences, organizations, and open ats cv builder', function () {
+    $mahasiswa = User::factory()->mahasiswa()->create([
+        'username' => 'cv-builder-student',
+    ]);
+    $otherMahasiswa = User::factory()->mahasiswa()->create([
+        'username' => 'other-student',
+    ]);
+
+    $this->actingAs($mahasiswa)
+        ->post(route('mahasiswa.experiences.store'), [
+            'role' => 'Frontend Developer Intern',
+            'company' => 'PT Teknologi Nusantara',
+            'employment_type' => 'magang',
+            'location' => 'Bandung',
+            'start_date' => '2025-01-01',
+            'end_date' => '2025-06-30',
+            'is_current' => false,
+            'description' => "Membangun dashboard React.\nMengoptimalkan performa antarmuka.",
+        ])
+        ->assertRedirect();
+
+    $experience = WorkExperience::where('user_id', $mahasiswa->id)->firstOrFail();
+    expect($experience->role)->toBe('Frontend Developer Intern');
+
+    $this->actingAs($mahasiswa)
+        ->patch(route('mahasiswa.experiences.update', $experience), [
+            'role' => 'Fullstack Developer Intern',
+            'company' => 'PT Teknologi Nusantara',
+            'employment_type' => 'magang',
+            'location' => 'Bandung (Hybrid)',
+            'start_date' => '2025-01-01',
+            'is_current' => true,
+            'description' => 'Membangun aplikasi Laravel & React.',
+        ])
+        ->assertRedirect();
+
+    expect($experience->fresh()->role)->toBe('Fullstack Developer Intern');
+    expect($experience->fresh()->is_current)->toBeTrue();
+    expect($experience->fresh()->end_date)->toBeNull();
+
+    $this->actingAs($otherMahasiswa)
+        ->delete(route('mahasiswa.experiences.destroy', $experience))
+        ->assertForbidden();
+
+    $this->actingAs($mahasiswa)
+        ->post(route('mahasiswa.organizations.store'), [
+            'name' => 'BEM Kemakom FPMIPA UPI',
+            'position' => 'Kepala Departemen Riset & Teknologi',
+            'location' => 'Bandung',
+            'start_date' => '2024-02-01',
+            'is_current' => true,
+            'description' => 'Mengelola program pelatihan pemrograman mahasiswa.',
+        ])
+        ->assertRedirect();
+
+    $organization = Organization::where('user_id', $mahasiswa->id)->firstOrFail();
+    expect($organization->name)->toBe('BEM Kemakom FPMIPA UPI');
+
+    $this->actingAs($otherMahasiswa)
+        ->delete(route('mahasiswa.organizations.destroy', $organization))
+        ->assertForbidden();
+
+    $this->actingAs($mahasiswa)
+        ->get(route('profile.show', $mahasiswa->username))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Public/Talent/Show')
+            ->has('workExperiences', 1)
+            ->has('organizations', 1)
+        );
+
+    $this->actingAs($mahasiswa)
+        ->get(route('mahasiswa.cv.show'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Mahasiswa/CvBuilder')
+            ->has('workExperiences', 1)
+            ->has('organizations', 1)
+        );
+
+    $this->actingAs($mahasiswa)
+        ->delete(route('mahasiswa.experiences.destroy', $experience))
+        ->assertRedirect();
+    $this->actingAs($mahasiswa)
+        ->delete(route('mahasiswa.organizations.destroy', $organization))
+        ->assertRedirect();
+
+    expect(WorkExperience::where('user_id', $mahasiswa->id)->count())->toBe(0);
+    expect(Organization::where('user_id', $mahasiswa->id)->count())->toBe(0);
 });

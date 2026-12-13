@@ -634,7 +634,11 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
 
             <main>{children}</main>
 
-            <PublicFooter />
+            {![
+                'Mahasiswa/CvBuilder',
+                'Mahasiswa/EditProfile',
+                'Public/Talent/Show',
+            ].includes(page.component) && <PublicFooter />}
         </div>
     );
 }
