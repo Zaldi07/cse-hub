@@ -12,10 +12,12 @@ use App\Models\Achievement;
 use App\Models\Application;
 use App\Models\Category;
 use App\Models\Opportunity;
+use App\Models\Organization;
 use App\Models\Review;
 use App\Models\Skill;
 use App\Models\User;
 use App\Models\Work;
+use App\Models\WorkExperience;
 use App\Notifications\ThesisCuratedNotification;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -117,10 +119,10 @@ class DatabaseSeeder extends Seeder
             return [$name => $category];
         });
 
-        $raka = User::create([
-            'name' => 'Raka Nugraha',
-            'username' => 'raka-nugraha',
-            'email' => 'raka@upi.edu',
+        $zaldi = User::create([
+            'name' => 'Zaldi Nugraha',
+            'username' => 'zaldi-nugraha',
+            'email' => 'zaldi@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -128,18 +130,18 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2021,
             'headline' => 'Visualisasi interaktif algoritma graf dan struktur data.',
             'bio' => 'Mahasiswa tingkat akhir Pendidikan Ilmu Komputer UPI yang berfokus pada pengembangan media pembelajaran visualisasi algoritma untuk siswa SMA.',
-            'avatar' => '/images/landing/lab-impact.jpg',
+            'avatar' => '/images/user_profil/Zaldi Nugraha.jpg',
             'location' => 'Bandung, Indonesia',
             'github_url' => 'https://github.com/upi-pilkom/algovis',
-            'linkedin_url' => 'https://linkedin.com/in/raka-nugraha',
+            'linkedin_url' => 'https://linkedin.com/in/zaldi-nugraha',
             'is_verified' => true,
         ]);
-        $raka->skills()->sync([$skills['TypeScript']->id, $skills['React']->id, $skills['Tailwind CSS']->id]);
+        $zaldi->skills()->sync([$skills['TypeScript']->id, $skills['React']->id, $skills['Tailwind CSS']->id, $skills['Laravel']->id]);
 
-        $nadia = User::create([
-            'name' => 'Nadia Kusuma',
-            'username' => 'nadia-kusuma',
-            'email' => 'nadia@upi.edu',
+        $dhafin = User::create([
+            'name' => 'Dhafin Jr',
+            'username' => 'dhafin-jr',
+            'email' => 'dhafin@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -147,17 +149,17 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2022,
             'headline' => 'Pengembang gim edukasi Python untuk siswa SMP–SMA.',
             'bio' => 'Tertarik pada gamifikasi pembelajaran pemrograman dasar dan desain pengalaman belajar interaktif.',
-            'avatar' => '/images/landing/student-portrait.jpg',
+            'avatar' => '/images/user_profil/Dhafin Jr.jpg',
             'location' => 'Bandung, Indonesia',
             'github_url' => 'https://github.com/upi-pilkom/pyquest',
             'is_verified' => true,
         ]);
-        $nadia->skills()->sync([$skills['Python']->id, $skills['UI/UX Design']->id]);
+        $dhafin->skills()->sync([$skills['Python']->id, $skills['UI/UX Design']->id]);
 
-        $siti = User::create([
-            'name' => 'Siti Rahmawati',
-            'username' => 'siti-rahmawati',
-            'email' => 'siti@upi.edu',
+        $rafli = User::create([
+            'name' => 'Rafli',
+            'username' => 'rafli',
+            'email' => 'rafli@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -165,17 +167,17 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2022,
             'headline' => 'Simulator gerbang logika dan perangkat ajar Informatika.',
             'bio' => 'Mengembangkan perangkat ajar digital berbasis web untuk materi sistem komputer dan arsitektur dasar.',
-            'avatar' => '/images/landing/hero-students.jpg',
+            'avatar' => '/images/user_profil/Rafli.jpg',
             'location' => 'Cimahi, Indonesia',
             'github_url' => 'https://github.com/upi-pilkom/logicgate',
             'is_verified' => true,
         ]);
-        $siti->skills()->sync([$skills['TypeScript']->id, $skills['React']->id]);
+        $rafli->skills()->sync([$skills['TypeScript']->id, $skills['React']->id]);
 
-        $fajar = User::create([
-            'name' => 'Fajar Alamsyah',
-            'username' => 'fajar-alamsyah',
-            'email' => 'fajar@upi.edu',
+        $ridwan = User::create([
+            'name' => 'Ridwan Ramadhan',
+            'username' => 'ridwan-ramadhan',
+            'email' => 'ridwan@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -183,17 +185,17 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2022,
             'headline' => 'Web developer Laravel & React untuk sistem akademik.',
             'bio' => 'Aktif membangun sistem informasi berbasis Laravel, Inertia, dan React serta menjadi asisten praktikum Pemrograman Internet.',
-            'avatar' => '/images/landing/talent-fajar.jpg',
+            'avatar' => '/images/user_profil/Ridwan Ramadhan.jpg',
             'location' => 'Bandung, Indonesia',
-            'github_url' => 'https://github.com/upi-pilkom/fajar-alamsyah',
+            'github_url' => 'https://github.com/upi-pilkom/ridwan-ramadhan',
             'is_verified' => true,
         ]);
-        $fajar->skills()->sync([$skills['Laravel']->id, $skills['React']->id, $skills['TypeScript']->id, $skills['SQL']->id]);
+        $ridwan->skills()->sync([$skills['Laravel']->id, $skills['React']->id, $skills['TypeScript']->id, $skills['SQL']->id]);
 
-        $aulia = User::create([
-            'name' => 'Aulia Zahra',
-            'username' => 'aulia-zahra',
-            'email' => 'aulia@upi.edu',
+        $thareq = User::create([
+            'name' => 'Thareq Hanne',
+            'username' => 'thareq-hanne',
+            'email' => 'thareq@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -201,16 +203,16 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2022,
             'headline' => 'Desainer UI/UX untuk media belajar dan aplikasi web.',
             'bio' => 'Fokus pada riset pengguna, perancangan design system, dan antarmuka aplikasi pendidikan yang inklusif.',
-            'avatar' => '/images/landing/work-algovis.jpg',
+            'avatar' => '/images/user_profil/Thareq Hanne.jpg',
             'location' => 'Bandung, Indonesia',
             'is_verified' => true,
         ]);
-        $aulia->skills()->sync([$skills['UI/UX Design']->id, $skills['Tailwind CSS']->id, $skills['React']->id]);
+        $thareq->skills()->sync([$skills['UI/UX Design']->id, $skills['Tailwind CSS']->id, $skills['React']->id]);
 
-        $bagas = User::create([
-            'name' => 'Bagas Hidayat',
-            'username' => 'bagas-hidayat',
-            'email' => 'bagas@upi.edu',
+        $najril = User::create([
+            'name' => 'King Najril',
+            'username' => 'king-najril',
+            'email' => 'najril@upi.edu',
             'password' => $password,
             'email_verified_at' => now(),
             'role' => UserRole::Mahasiswa,
@@ -218,14 +220,81 @@ class DatabaseSeeder extends Seeder
             'angkatan' => 2023,
             'headline' => 'Pengolahan citra dan machine learning berbasis Python.',
             'bio' => 'Meneliti penerapan computer vision untuk evaluasi lembar kerja siswa secara otomatis.',
-            'avatar' => '/images/landing/talent-bagas.jpg',
+            'avatar' => '/images/user_profil/King Najril.jpg',
             'location' => 'Bandung, Indonesia',
             'is_verified' => true,
         ]);
-        $bagas->skills()->sync([$skills['Python']->id, $skills['Machine Learning']->id]);
+        $najril->skills()->sync([$skills['Python']->id, $skills['Machine Learning']->id]);
+
+        $firdaus = User::create([
+            'name' => 'Firdaus',
+            'username' => 'firdaus',
+            'email' => 'firdaus@upi.edu',
+            'password' => $password,
+            'email_verified_at' => now(),
+            'role' => UserRole::Mahasiswa,
+            'nim' => '2304120',
+            'angkatan' => 2023,
+            'headline' => 'Backend engineer Laravel & perancangan basis data relasional.',
+            'bio' => 'Berfokus pada pengembangan REST API, optimasi kueri SQL, dan integrasi sistem informasi kampus.',
+            'avatar' => '/images/user_profil/firdaus.jpg',
+            'location' => 'Bandung, Indonesia',
+            'is_verified' => true,
+        ]);
+        $firdaus->skills()->sync([$skills['Laravel']->id, $skills['SQL']->id, $skills['C++']->id]);
+
+        $yaristunal = User::create([
+            'name' => 'Yaristunal Firdaus',
+            'username' => 'yaristunal-firdaus',
+            'email' => 'yaristunal@upi.edu',
+            'password' => $password,
+            'email_verified_at' => now(),
+            'role' => UserRole::Mahasiswa,
+            'nim' => '2304288',
+            'angkatan' => 2023,
+            'headline' => 'Frontend developer React & antarmuka interaktif berbasis web.',
+            'bio' => 'Mengembangkan aplikasi web interaktif dengan fokus pada performa antarmuka dan aksesibilitas.',
+            'avatar' => '/images/user_profil/Yaristunal firdaus.jpg',
+            'location' => 'Bandung, Indonesia',
+            'is_verified' => true,
+        ]);
+        $yaristunal->skills()->sync([$skills['React']->id, $skills['TypeScript']->id, $skills['Tailwind CSS']->id]);
+
+        WorkExperience::create([
+            'user_id' => $zaldi->id,
+            'role' => 'Asisten Praktikum Struktur Data & Algoritma',
+            'company' => 'Lab Komputer FPMIPA UPI',
+            'employment_type' => 'asisten',
+            'location' => 'Bandung',
+            'start_date' => '2024-09-01',
+            'is_current' => true,
+            'description' => "Membimbing 40+ mahasiswa pada praktikum struktur data graf dan pohon.\nMenyusun modul latihan interaktif serta evaluasi proyek akhir.",
+        ]);
+
+        Organization::create([
+            'user_id' => $zaldi->id,
+            'name' => 'BEM Kemakom FPMIPA UPI',
+            'position' => 'Kepala Departemen Riset & Teknologi',
+            'location' => 'Bandung',
+            'start_date' => '2024-02-01',
+            'end_date' => '2025-01-31',
+            'is_current' => false,
+            'description' => "Mengoordinasikan pelatihan pemrograman web untuk 120+ mahasiswa baru.\nMenginisiasi showcase karya mahasiswa tingkat program studi.",
+        ]);
+
+        WorkExperience::create([
+            'user_id' => $ridwan->id,
+            'role' => 'Asisten Praktikum Pemrograman Internet',
+            'company' => 'Lab Komputer FPMIPA UPI',
+            'employment_type' => 'asisten',
+            'location' => 'Bandung',
+            'start_date' => '2025-02-01',
+            'is_current' => true,
+            'description' => "Mendampingi praktikum Laravel, Inertia.js, dan React untuk 3 kelas.\nMeninjau kualitas kode dan arsitektur basis data proyek mahasiswa.",
+        ]);
 
         $algovis = Work::create([
-            'user_id' => $raka->id,
+            'user_id' => $zaldi->id,
             'category_id' => $categories['Media Skripsi']->id,
             'title' => 'AlgoVis: Struktur Data & Graf',
             'slug' => 'algovis-struktur-data-graf',
@@ -248,7 +317,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $pyquest = Work::create([
-            'user_id' => $nadia->id,
+            'user_id' => $dhafin->id,
             'category_id' => $categories['Gim Edukasi']->id,
             'title' => 'PyQuest: Python Dasar',
             'slug' => 'pyquest-python-dasar',
@@ -271,7 +340,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $logicgate = Work::create([
-            'user_id' => $siti->id,
+            'user_id' => $rafli->id,
             'category_id' => $categories['Media Skripsi']->id,
             'title' => 'LogicGate Studio',
             'slug' => 'logicgate-studio',
@@ -294,7 +363,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Work::create([
-            'user_id' => $fajar->id,
+            'user_id' => $ridwan->id,
             'category_id' => $categories['Aplikasi Web']->id,
             'title' => 'SimLab: Manajemen Praktikum FPMIPA',
             'slug' => 'simlab-manajemen-praktikum',
@@ -313,7 +382,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Work::create([
-            'user_id' => $aulia->id,
+            'user_id' => $thareq->id,
             'category_id' => $categories['Desain UI/UX']->id,
             'title' => 'EduKit Design System: Aksesibilitas Siswa',
             'slug' => 'edukit-design-system',
@@ -328,7 +397,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Work::create([
-            'user_id' => $bagas->id,
+            'user_id' => $najril->id,
             'category_id' => $categories['Proyek Riset']->id,
             'title' => 'Korektor Lembar Jawaban Pilihan Ganda Berbasis OpenCV',
             'slug' => 'korektor-ljp-opencv',
@@ -347,7 +416,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Achievement::create([
-            'user_id' => $raka->id,
+            'user_id' => $zaldi->id,
             'title' => 'Juara 1 Inovasi Media Pembelajaran GEMASTIK',
             'organizer' => 'Puspresnas Kemendikbudristek',
             'kind' => 'prestasi',
@@ -360,7 +429,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Achievement::create([
-            'user_id' => $fajar->id,
+            'user_id' => $ridwan->id,
             'title' => 'Sertifikasi Junior Web Developer BNSP',
             'organizer' => 'LSP Informatika Nasional',
             'kind' => 'sertifikasi',
@@ -373,7 +442,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Achievement::create([
-            'user_id' => $nadia->id,
+            'user_id' => $dhafin->id,
             'title' => 'Finalis Lomba Pengembangan Gim Edukasi UPI',
             'organizer' => 'FPMIPA UPI',
             'kind' => 'prestasi',
@@ -383,7 +452,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Achievement::create([
-            'user_id' => $aulia->id,
+            'user_id' => $thareq->id,
             'title' => 'Juara 2 UI/UX Design Competition TechFest',
             'organizer' => 'Himpunan Mahasiswa Ilmu Komputer',
             'kind' => 'prestasi',
@@ -493,7 +562,7 @@ class DatabaseSeeder extends Seeder
 
         Application::create([
             'opportunity_id' => $asprakPi->id,
-            'user_id' => $fajar->id,
+            'user_id' => $ridwan->id,
             'motivation' => 'Saya telah mengembangkan beberapa aplikasi Laravel + React di CSE.hub dan siap membimbing adik tingkat selama praktikum.',
             'status' => ApplicationStatus::Accepted,
             'reviewer_note' => 'Portofolio SimLab dan pengalaman pemrograman web sangat relevan.',
@@ -503,7 +572,7 @@ class DatabaseSeeder extends Seeder
 
         Application::create([
             'opportunity_id' => $asprakSda->id,
-            'user_id' => $raka->id,
+            'user_id' => $zaldi->id,
             'motivation' => 'Sebagai pengembang AlgoVis, saya terbiasa menjelaskan konsep graf dan struktur data secara visual.',
             'status' => ApplicationStatus::Pending,
         ]);
@@ -532,6 +601,6 @@ class DatabaseSeeder extends Seeder
             'is_academic' => false,
         ]);
 
-        $raka->notify(new ThesisCuratedNotification($algovis, $dosenRasim->name));
+        $zaldi->notify(new ThesisCuratedNotification($algovis, $dosenRasim->name));
     }
 }

@@ -1,58 +1,54 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FolderGit2 } from 'lucide-react';
+import { EmptyState } from '@/components/cse/empty-state';
+import type { LandingStatsData } from '@/components/cse/landing/stats-section';
 import { ScrollReveal } from '@/components/cse/motion-reveal';
 import { SectionHeading } from '@/components/cse/section-heading';
 import { WorkBentoCard } from '@/components/cse/work-bento-card';
 import type { CuratedWork } from '@/components/cse/work-bento-card';
 import { Button } from '@/components/ui/button';
 import works from '@/routes/works';
+import type { WorkItem } from '@/types';
 
-const curatedWorks: CuratedWork[] = [
-    {
-        id: 'algovis',
-        slug: 'algovis-struktur-data-graf',
-        title: 'AlgoVis: Struktur Data & Graf',
-        category: 'Media Skripsi',
-        author: 'Raka Nugraha',
-        initials: 'RN',
-        downloads: 318,
-        tech: 'TypeScript',
-        stars: 42,
-        image: '/images/landing/work-algovis.jpg',
-        verified: true,
-        statusLabel: 'Disetujui Dosen',
-    },
-    {
-        id: 'pyquest',
-        slug: 'pyquest-python-dasar',
-        title: 'PyQuest: Python Dasar',
-        category: 'Gim Edukasi',
-        author: 'Nadia Kusuma',
-        initials: 'NK',
-        downloads: 409,
-        tech: 'Python',
-        stars: 51,
-        image: '/images/landing/work-pyquest.jpg',
-        verified: true,
-        statusLabel: 'Disetujui Dosen',
-    },
-    {
-        id: 'logicgate',
-        slug: 'logicgate-studio',
-        title: 'LogicGate Studio',
-        category: 'Media Skripsi',
-        author: 'Siti Rahmawati',
-        initials: 'SR',
-        downloads: 214,
-        tech: 'TypeScript',
-        stars: 29,
-        image: '/images/landing/work-logicgate.jpg',
-        verified: true,
-        statusLabel: 'Disetujui Dosen',
-    },
-];
+type WorksBentoSectionProps = {
+    works: WorkItem[];
+    stats: LandingStatsData;
+};
 
-export function WorksBentoSection() {
+function getInitials(name: string): string {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+}
+
+function mapWorkToCurated(work: WorkItem): CuratedWork {
+    const authorName = work.user?.name ?? 'Mahasiswa Pilkom';
+
+    return {
+        id: String(work.id),
+        slug: work.slug,
+        title: work.title,
+        category: work.category?.name ?? 'Karya Mahasiswa',
+        author: authorName,
+        initials: getInitials(authorName),
+        downloads: work.downloads_count,
+        tech: work.primary_language ?? 'Web',
+        stars: work.github_stars,
+        image: work.thumbnail_path ?? '/images/landing/work-algovis.jpg',
+        verified: work.user?.is_verified ?? true,
+        statusLabel: 'Disetujui Dosen',
+    };
+}
+
+export function WorksBentoSection({
+    works: dbWorks,
+    stats,
+}: WorksBentoSectionProps) {
+    const curatedWorks = dbWorks.map(mapWorkToCurated);
+
     return (
         <section
             id="karya"
@@ -70,7 +66,7 @@ export function WorksBentoSection() {
                                     </span>
                                 </>
                             }
-                            subtitle="148 karya terpublikasi, 62 media skripsi terkurasi, dan 94 kontributor mahasiswa."
+                            subtitle={`${stats.works} karya terpublikasi, ${stats.thesis} media skripsi terkurasi, dan ${stats.contributors} kontributor mahasiswa.`}
                         />
 
                         <Button
@@ -89,21 +85,35 @@ export function WorksBentoSection() {
                 </ScrollReveal>
 
                 <ScrollReveal delay={0.08} y={24}>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
-                        <WorkBentoCard
-                            work={curatedWorks[0]}
-                            featured
-                            className="md:col-span-2 lg:col-span-7 lg:row-span-2"
+                    {curatedWorks.length === 0 ? (
+                        <EmptyState
+                            icon={FolderGit2}
+                            title="Belum ada karya terkurasi"
+                            description="Karya mahasiswa yang disetujui dosen akan otomatis tampil di halaman ini."
                         />
-                        <WorkBentoCard
-                            work={curatedWorks[1]}
-                            className="lg:col-span-5"
-                        />
-                        <WorkBentoCard
-                            work={curatedWorks[2]}
-                            className="lg:col-span-5"
-                        />
-                    </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+                            {curatedWorks[0] ? (
+                                <WorkBentoCard
+                                    work={curatedWorks[0]}
+                                    featured
+                                    className="md:col-span-2 lg:col-span-7 lg:row-span-2"
+                                />
+                            ) : null}
+                            {curatedWorks[1] ? (
+                                <WorkBentoCard
+                                    work={curatedWorks[1]}
+                                    className="lg:col-span-5"
+                                />
+                            ) : null}
+                            {curatedWorks[2] ? (
+                                <WorkBentoCard
+                                    work={curatedWorks[2]}
+                                    className="lg:col-span-5"
+                                />
+                            ) : null}
+                        </div>
+                    )}
                 </ScrollReveal>
             </div>
         </section>

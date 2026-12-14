@@ -116,8 +116,8 @@ Seluruh akun bawaan dari `DatabaseSeeder` menggunakan kata sandi: `password`.
 | :--- | :--- | :--- |
 | Admin Prodi | `admin@upi.edu` | Dashboard akreditasi & master data |
 | Dosen | `dosen@upi.edu` | Kurasi media skripsi & manajemen lowongan |
-| Mahasiswa | `nadia@upi.edu` | Profil portofolio, karya, & pembuat CV ATS |
-| Mahasiswa | `siti@upi.edu` | Profil portofolio & karya |
+| Mahasiswa | `zaldi@upi.edu` | Profil portofolio, karya, & pembuat CV ATS |
+| Mahasiswa | `ridwan@upi.edu` | Profil portofolio & karya |
 | Umum (Guru) | `umum@example.com` | Akses unduh media & ulasan karya |
 
 ---

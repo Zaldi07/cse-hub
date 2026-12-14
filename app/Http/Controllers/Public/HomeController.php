@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Enums\CurationStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Achievement;
 use App\Models\Opportunity;
 use App\Models\User;
 use App\Models\Work;
@@ -24,12 +25,14 @@ class HomeController extends Controller
 
         $talents = User::query()
             ->where('role', UserRole::Mahasiswa)
+            ->select(['id', 'name', 'username', 'nim', 'angkatan', 'headline', 'avatar', 'is_verified'])
             ->withCount([
                 'works as works_count' => fn ($q) => $q->where('status', CurationStatus::Approved),
                 'achievements as achievements_count',
             ])
             ->orderByDesc('works_count')
-            ->limit(6)
+            ->orderBy('name')
+            ->limit(10)
             ->get();
 
         $opportunities = Opportunity::query()
@@ -43,13 +46,24 @@ class HomeController extends Controller
             'works' => Work::query()->approved()->count(),
             'thesis' => Work::query()->approved()->where('is_thesis', true)->count(),
             'downloads' => (int) Work::query()->approved()->sum('downloads_count'),
+            'contributors' => Work::query()->approved()->distinct('user_id')->count('user_id'),
+            'achievements' => Achievement::query()->count(),
+            'opportunities' => Opportunity::query()->where('is_open', true)->count(),
         ];
+
+        $featuredThesis = $works->firstWhere('is_thesis', true) ?? $works->first();
 
         return Inertia::render('welcome', [
             'curatedWorks' => $works,
             'talentProfiles' => $talents,
             'careerOpenings' => $opportunities,
             'landingStats' => $stats,
+            'featuredImpact' => $featuredThesis ? [
+                'title' => $featuredThesis->title,
+                'summary' => $featuredThesis->summary,
+                'author' => $featuredThesis->user?->name ?? 'Mahasiswa Pilkom UPI',
+                'thumbnail' => $featuredThesis->thumbnail_path,
+            ] : null,
         ]);
     }
 }

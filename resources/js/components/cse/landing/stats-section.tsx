@@ -3,39 +3,50 @@ import type { AnimatedStatItem } from '@/components/cse/animated-stats';
 import { ScrollReveal } from '@/components/cse/motion-reveal';
 import { SectionHeading } from '@/components/cse/section-heading';
 
-const animatedStats: readonly AnimatedStatItem[] = [
-    {
-        start: 0,
-        end: 312,
-        suffix: '+',
-        label: 'Mahasiswa Aktif',
-        description: 'Angkatan 2022–2025 terdaftar.',
-        image: '/images/landing/hero-students.jpg',
-        imageAlt:
-            'Mahasiswa Pendidikan Ilmu Komputer FPMIPA UPI berdiskusi bersama',
-    },
-    {
-        start: 0,
-        end: 148,
-        suffix: '+',
-        label: 'Karya Terpublikasi',
-        description: 'Termasuk 62 media skripsi terkurasi.',
-        image: '/images/landing/work-algovis.jpg',
-        imageAlt: 'Antarmuka karya perangkat lunak mahasiswa CSE.hub',
-    },
-    {
-        start: 0,
-        end: 186,
-        suffix: '+',
-        label: 'Alumni Terdata',
-        description: 'Riwayat karya dan profil tersimpan.',
-        image: '/images/landing/campus-building2.jpg',
-        imageAlt:
-            'Gedung Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam UPI',
-    },
-];
+export type LandingStatsData = {
+    students: number;
+    works: number;
+    thesis: number;
+    downloads: number;
+    contributors: number;
+    achievements: number;
+    opportunities: number;
+};
 
-export function StatsSection() {
+type StatsSectionProps = {
+    stats: LandingStatsData;
+};
+
+export function StatsSection({ stats }: StatsSectionProps) {
+    const animatedStats: readonly AnimatedStatItem[] = [
+        {
+            start: 0,
+            end: stats.students,
+            label: 'Mahasiswa Terdaftar',
+            description: 'Profil portofolio aktif di direktori Talent Hub.',
+            image: '/images/landing/hero-students.jpg',
+            imageAlt:
+                'Mahasiswa Pendidikan Ilmu Komputer FPMIPA UPI berdiskusi bersama',
+        },
+        {
+            start: 0,
+            end: stats.works,
+            label: 'Karya Terpublikasi',
+            description: `Termasuk ${stats.thesis} media skripsi terkurasi dosen.`,
+            image: '/images/landing/work-algovis.jpg',
+            imageAlt: 'Antarmuka karya perangkat lunak mahasiswa CSE.hub',
+        },
+        {
+            start: 0,
+            end: stats.achievements,
+            label: 'Prestasi & Sertifikasi',
+            description: `${stats.downloads} total unduhan karya oleh publik.`,
+            image: '/images/landing/campus-building2.jpg',
+            imageAlt:
+                'Gedung Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam UPI',
+        },
+    ];
+
     return (
         <section
             id="statistik"
@@ -50,7 +61,7 @@ export function StatsSection() {
                                 <span className="text-primary">CSE.hub</span>
                             </>
                         }
-                        subtitle="Sebaran mahasiswa aktif, karya terpublikasi, dan alumni yang terhimpun di Prodi Pilkom UPI."
+                        subtitle="Sebaran mahasiswa terdaftar, karya terpublikasi, dan prestasi yang terhimpun di Prodi Pilkom UPI."
                     />
                 </ScrollReveal>
 

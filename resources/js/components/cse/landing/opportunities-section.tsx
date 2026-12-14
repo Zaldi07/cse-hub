@@ -1,92 +1,14 @@
 import { Link } from '@inertiajs/react';
+import { Briefcase } from 'lucide-react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/cse/empty-state';
 import { ScrollReveal } from '@/components/cse/motion-reveal';
 import { OpportunityCard } from '@/components/cse/opportunity-card';
 import type { CareerOpening } from '@/components/cse/opportunity-card';
 import { SectionHeading } from '@/components/cse/section-heading';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import opportunities from '@/routes/opportunities';
-
-const careerOpenings: readonly CareerOpening[] = [
-    {
-        id: 'asprak-pi',
-        kind: 'asprak',
-        organization: 'Lab Komputer FPMIPA',
-        title: 'Asprak Pemrograman Internet',
-        postedAt: 'Semester Genap',
-        tags: ['Praktikum', 'Semester 4-6', 'Laravel & React', '4 Kuota'],
-        highlight: 'Dr. Rasim, M.T.',
-        location: 'Kampus UPI, Bandung',
-        tint: 'blue',
-        icon: 'code',
-        href: opportunities.index.url({ query: { type: 'asprak' } }),
-    },
-    {
-        id: 'asprak-sda',
-        kind: 'asprak',
-        organization: 'Lab Rekayasa Perangkat Lunak',
-        title: 'Asprak Struktur Data & Algoritma',
-        postedAt: '2 hari lalu',
-        tags: ['Praktikum', 'Semester 4–6', 'C++ / Python', '6 Kuota'],
-        highlight: 'Herbert Siregar, M.T.',
-        location: 'Kampus UPI, Bandung',
-        tint: 'emerald',
-        icon: 'binary',
-        href: opportunities.index.url({ query: { type: 'asprak' } }),
-    },
-    {
-        id: 'asprak-sbd',
-        kind: 'asprak',
-        organization: 'Lab Basis Data FPMIPA',
-        title: 'Asprak Sistem Basis Data',
-        postedAt: '4 hari lalu',
-        tags: ['Praktikum', 'Semester 4–6', 'SQL & ERD', '4 Kuota'],
-        highlight: 'Yudi Wibisono, M.T.',
-        location: 'Kampus UPI, Bandung',
-        tint: 'amber',
-        icon: 'database',
-        href: opportunities.index.url({ query: { type: 'asprak' } }),
-    },
-    {
-        id: 'alumni-fs',
-        kind: 'alumni',
-        organization: 'Mitra EdTech Bandung',
-        title: 'Junior Full-Stack Developer',
-        postedAt: '1 hari lalu',
-        tags: ['Full-time', 'Lulusan Baru', 'TypeScript', 'Portofolio Aktif'],
-        highlight: 'Rp 7–10 Jt/bln',
-        location: 'Bandung, Hybrid',
-        tint: 'violet',
-        icon: 'briefcase',
-        href: opportunities.index.url({ query: { type: 'alumni' } }),
-    },
-    {
-        id: 'alumni-guru',
-        kind: 'alumni',
-        organization: 'Sekolah Mitra UPI',
-        title: 'Guru Informatika SMA/SMK',
-        postedAt: '3 hari lalu',
-        tags: ['Full-time', 'Alumni Pilkom', 'Kurikulum Merdeka', 'Media Ajar'],
-        highlight: 'Penempatan Tetap',
-        location: 'Jawa Barat',
-        tint: 'sky',
-        icon: 'graduation',
-        href: opportunities.index.url({ query: { type: 'alumni' } }),
-    },
-    {
-        id: 'alumni-uiux',
-        kind: 'alumni',
-        organization: 'Studio Digital Mitra',
-        title: 'Product & UI/UX Designer',
-        postedAt: '5 hari lalu',
-        tags: ['Full-time', 'Junior Level', 'Design System', 'Remote Friendly'],
-        highlight: 'Rp 6–9 Jt/bln',
-        location: 'Jakarta / Remote',
-        tint: 'rose',
-        icon: 'palette',
-        href: opportunities.index.url({ query: { type: 'alumni' } }),
-    },
-];
+import type { OpportunityItem } from '@/types';
 
 const filterTabs = [
     { key: 'all', label: 'Semua' },
@@ -94,15 +16,72 @@ const filterTabs = [
     { key: 'alumni', label: 'Loker Alumni' },
 ] as const;
 
-export function OpportunitiesSection() {
+const tintCycle: readonly CareerOpening['tint'][] = [
+    'blue',
+    'emerald',
+    'amber',
+    'violet',
+    'sky',
+    'rose',
+];
+
+const iconCycleByKind: Record<
+    'asprak' | 'alumni',
+    readonly CareerOpening['icon'][]
+> = {
+    asprak: ['code', 'binary', 'database'],
+    alumni: ['briefcase', 'graduation', 'palette'],
+};
+
+function formatDeadline(deadline: string | null): string {
+    if (!deadline) {
+        return 'Terbuka';
+    }
+
+    const parsed = new Date(deadline);
+    if (Number.isNaN(parsed.getTime())) {
+        return 'Terbuka';
+    }
+
+    return `Tutup ${new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'short',
+    }).format(parsed)}`;
+}
+
+type OpportunitiesSectionProps = {
+    openings: OpportunityItem[];
+};
+
+export function OpportunitiesSection({ openings }: OpportunitiesSectionProps) {
     const [openingFilter, setOpeningFilter] = useState<
         'all' | 'asprak' | 'alumni'
     >('all');
 
+    const mappedOpenings: CareerOpening[] = openings.map((item, index) => {
+        const iconPool = iconCycleByKind[item.type];
+
+        return {
+            id: String(item.id),
+            kind: item.type,
+            organization: item.organization,
+            title: item.title,
+            postedAt: formatDeadline(item.deadline),
+            tags: item.tags ?? [],
+            highlight:
+                item.highlight ??
+                (item.quota ? `${item.quota} Kuota` : 'Terbuka'),
+            location: item.location ?? 'Kampus UPI, Bandung',
+            tint: tintCycle[index % tintCycle.length],
+            icon: iconPool[index % iconPool.length],
+            href: opportunities.index.url({ query: { type: item.type } }),
+        };
+    });
+
     const filteredOpenings =
         openingFilter === 'all'
-            ? careerOpenings
-            : careerOpenings.filter((item) => item.kind === openingFilter);
+            ? mappedOpenings
+            : mappedOpenings.filter((item) => item.kind === openingFilter);
 
     return (
         <section
@@ -146,20 +125,28 @@ export function OpportunitiesSection() {
                 </ScrollReveal>
 
                 <ScrollReveal delay={0.08} y={22}>
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                        {filteredOpenings.map((opening) => (
-                            <OpportunityCard
-                                key={opening.id}
-                                opening={opening}
-                            />
-                        ))}
-                    </div>
+                    {filteredOpenings.length === 0 ? (
+                        <EmptyState
+                            icon={Briefcase}
+                            title="Belum ada lowongan terbuka"
+                            description="Lowongan asisten praktikum dan karier alumni yang dibuka akan tampil di sini."
+                        />
+                    ) : (
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                            {filteredOpenings.map((opening) => (
+                                <OpportunityCard
+                                    key={opening.id}
+                                    opening={opening}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </ScrollReveal>
 
                 <div className="flex justify-center">
                     <Link
                         href={opportunities.index()}
-                        className="inline-flex items-center rounded-full bg-primary/10 px-6 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="inline-flex items-center justify-center rounded-full border border-border bg-secondary px-6 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         Lihat Semua Lowongan
                     </Link>

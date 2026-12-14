@@ -1,15 +1,28 @@
 import { AnimatedStats } from '@/components/cse/animated-stats';
 import type { AnimatedStatItem } from '@/components/cse/animated-stats';
+import type { LandingStatsData } from '@/components/cse/landing/stats-section';
 import { ScrollReveal } from '@/components/cse/motion-reveal';
 import { SectionHeading } from '@/components/cse/section-heading';
 
-const impactMetrics: readonly AnimatedStatItem[] = [
-    { start: 0, end: 14, suffix: '+', label: 'Sekolah Mitra' },
-    { start: 0, end: 940, suffix: '+', label: 'Unduhan Terbuka' },
-    { start: 0, end: 62, label: 'Media Skripsi' },
-];
+export type FeaturedImpactData = {
+    title: string;
+    summary: string | null;
+    author: string;
+    thumbnail: string | null;
+};
 
-export function ImpactSection() {
+type ImpactSectionProps = {
+    stats: LandingStatsData;
+    featured: FeaturedImpactData | null;
+};
+
+export function ImpactSection({ stats, featured }: ImpactSectionProps) {
+    const impactMetrics: readonly AnimatedStatItem[] = [
+        { start: 0, end: stats.downloads, label: 'Unduhan Terbuka' },
+        { start: 0, end: stats.thesis, label: 'Media Skripsi' },
+        { start: 0, end: stats.contributors, label: 'Kontributor Karya' },
+    ];
+
     return (
         <section
             id="dampak"
@@ -38,7 +51,7 @@ export function ImpactSection() {
                     <div className="relative flex min-h-[420px] w-full flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-zinc-950 p-6 sm:min-h-[460px] sm:p-10 lg:min-h-0 lg:p-12">
                         <img
                             src="/images/landing/hero-students.jpg"
-                            alt="Kolaborasi mahasiswa Pendidikan Ilmu Komputer saat menguji visualisasi algoritma"
+                            alt="Kolaborasi mahasiswa Pendidikan Ilmu Komputer saat menguji media pembelajaran"
                             className="absolute inset-0 size-full object-cover object-center"
                         />
 
@@ -53,13 +66,14 @@ export function ImpactSection() {
 
                         <blockquote className="relative z-10 max-w-md">
                             <p className="text-lg leading-relaxed font-medium text-white sm:text-xl lg:text-[21px]">
-                                &ldquo;AlgoVis dipakai langsung guru Informatika
-                                SMA untuk memperagakan algoritma graf dan
-                                lintasan terpendek secara visual di
-                                kelas.&rdquo;
+                                &ldquo;
+                                {featured?.summary ??
+                                    'Media pembelajaran hasil skripsi mahasiswa Pilkom UPI dipakai langsung di kelas untuk memperagakan konsep informatika secara visual.'}
+                                &rdquo;
                             </p>
                             <footer className="mt-5 text-xs font-medium text-white/80 sm:text-[13px]">
-                                — Raka Nugraha, Pengembang AlgoVis
+                                — {featured?.author ?? 'Mahasiswa Pilkom UPI'}
+                                {featured?.title ? `, ${featured.title}` : ''}
                             </footer>
                         </blockquote>
 
