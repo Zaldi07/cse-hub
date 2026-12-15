@@ -39,7 +39,7 @@ export function AboutSection() {
                     <div className="lg:col-span-5">
                         <div className="aspect-10/11 w-full overflow-hidden rounded-2xl border border-border bg-muted">
                             <img
-                                src="/images/landing/campus-building.jpg"
+                                src="/images/landing/jica.jpg"
                                 alt="Gedung Fakultas Pendidikan Matematika dan Ilmu Pengetahuan Alam UPI Bandung"
                                 className="size-full object-cover"
                             />

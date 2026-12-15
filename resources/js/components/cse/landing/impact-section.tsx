@@ -50,7 +50,7 @@ export function ImpactSection({ stats, featured }: ImpactSectionProps) {
                 >
                     <div className="relative flex min-h-[420px] w-full flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-zinc-950 p-6 sm:min-h-[460px] sm:p-10 lg:min-h-0 lg:p-12">
                         <img
-                            src="/images/landing/hero-students.jpg"
+                            src="/images/landing/jeka.jpg"
                             alt="Kolaborasi mahasiswa Pendidikan Ilmu Komputer saat menguji media pembelajaran"
                             className="absolute inset-0 size-full object-cover object-center"
                         />
