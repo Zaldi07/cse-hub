@@ -93,6 +93,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<Work, $this>
+     */
+    public function supervisedWorks(): HasMany
+    {
+        return $this->hasMany(Work::class, 'supervisor_id');
+    }
+
+    /**
      * @return HasMany<Achievement, $this>
      */
     public function achievements(): HasMany

@@ -86,6 +86,8 @@ class WorkCatalogController extends Controller
             'user:id,name,username,nim,angkatan,headline,avatar,github_url,linkedin_url,is_verified',
             'user.skills:id,name,slug',
             'category:id,name,slug',
+            'supervisor:id,name,nip',
+            'curator:id,name',
             'reviews' => fn ($query) => $query->with('user:id,name,username,role,avatar')->latest(),
         ]);
 

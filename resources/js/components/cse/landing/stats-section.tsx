@@ -33,7 +33,7 @@ export function StatsSection({ stats }: StatsSectionProps) {
             end: stats.works,
             label: 'Karya Terpublikasi',
             description: `Termasuk ${stats.thesis} media skripsi terkurasi dosen.`,
-            image: '/images/landing/work-algovis.jpg',
+            image: '/images/tumbnail/algovist.png',
             imageAlt: 'Antarmuka karya perangkat lunak mahasiswa CSE.hub',
         },
         {

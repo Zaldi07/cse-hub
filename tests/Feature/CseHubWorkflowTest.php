@@ -45,21 +45,24 @@ test('mahasiswa login redirects to profile-first portfolio', function () {
 test('mahasiswa can create works and achievements while other users cannot modify them', function () {
     $mahasiswa = User::factory()->mahasiswa()->create();
     $otherMahasiswa = User::factory()->mahasiswa()->create();
+    $dosen = User::factory()->dosen()->create();
     $category = Category::factory()->create();
 
     $this->actingAs($mahasiswa)
         ->post(route('mahasiswa.works.store'), [
             'title' => 'Media Graf Interaktif',
             'category_id' => $category->id,
-            'type' => 'media_skripsi',
-            'is_thesis' => true,
-            'summary' => 'Ringkasan media skripsi',
-            'description' => 'Deskripsi lengkap media pembelajaran graf.',
+            'supervisor_id' => $dosen->id,
+            'type' => 'aplikasi_web',
+            'is_thesis' => false,
+            'summary' => 'Ringkasan aplikasi web',
+            'description' => 'Deskripsi lengkap aplikasi pembelajaran graf.',
         ])
         ->assertRedirect();
 
     $work = Work::where('user_id', $mahasiswa->id)->firstOrFail();
-    expect($work->status)->toBe(CurationStatus::Pending);
+    expect($work->status)->toBe(CurationStatus::Pending)
+        ->and($work->supervisor_id)->toBe($dosen->id);
 
     $this->actingAs($otherMahasiswa)
         ->delete(route('mahasiswa.works.destroy', $work))
@@ -97,10 +100,13 @@ test('guests cannot download works while authenticated users can download approv
     expect($work->fresh()->downloads_count)->toBe(11);
 });
 
-test('dosen can curate thesis media and non-dosen is forbidden', function () {
-    $dosen = User::factory()->dosen()->create();
+test('only assigned supervisor or admin can curate works and non-assigned dosen or mahasiswa is forbidden', function () {
+    $supervisor = User::factory()->dosen()->create();
+    $otherDosen = User::factory()->dosen()->create();
     $mahasiswa = User::factory()->mahasiswa()->create();
-    $work = Work::factory()->thesis()->pending()->create();
+    $work = Work::factory()->pending()->create([
+        'supervisor_id' => $supervisor->id,
+    ]);
 
     $this->actingAs($mahasiswa)
         ->patch(route('dosen.curations.update', $work), [
@@ -108,7 +114,13 @@ test('dosen can curate thesis media and non-dosen is forbidden', function () {
         ])
         ->assertForbidden();
 
-    $this->actingAs($dosen)
+    $this->actingAs($otherDosen)
+        ->patch(route('dosen.curations.update', $work), [
+            'status' => 'approved',
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($supervisor)
         ->patch(route('dosen.curations.update', $work), [
             'status' => 'rejected',
             'curation_note' => 'Lengkapi panduan penggunaan di berkas ZIP.',

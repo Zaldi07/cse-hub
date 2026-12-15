@@ -76,7 +76,8 @@ export default function DosenCurations({
     const approveWork = (work: WorkItem): void => {
         router.patch(dosen.curations.update.url(work.id), {
             status: 'approved',
-            curation_note: 'Disetujui untuk rilis pada katalog media skripsi.',
+            curation_note:
+                'Disetujui oleh dosen pembimbing untuk dipublikasikan pada katalog karya.',
         });
     };
 
@@ -96,17 +97,17 @@ export default function DosenCurations({
 
     return (
         <>
-            <Head title="Kurasi Media Skripsi | CSE.hub" />
+            <Head title="Persetujuan Karya | CSE.hub" />
 
             <div className="flex flex-1 flex-col gap-6 p-4 lg:p-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">
-                            Kurasi Media Skripsi
+                            Persetujuan Karya Mahasiswa
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Tinjau kelayakan media pembelajaran sebelum dibuka
-                            untuk unduhan publik.
+                            Tinjau dan setujui karya mahasiswa bimbingan sebelum
+                            ditampilkan di katalog publik.
                         </p>
                     </div>
 
@@ -159,12 +160,12 @@ export default function DosenCurations({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Judul Media</TableHead>
+                                    <TableHead>Judul Karya</TableHead>
                                     <TableHead>Mahasiswa</TableHead>
                                     <TableHead>Kategori</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead className="text-right">
-                                        Aksi Kurasi
+                                        Persetujuan
                                     </TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -175,7 +176,7 @@ export default function DosenCurations({
                                             colSpan={5}
                                             className="py-10 text-center text-xs text-muted-foreground"
                                         >
-                                            Tidak ada media skripsi pada tab
+                                            Tidak ada karya mahasiswa pada tab
                                             ini.
                                         </TableCell>
                                     </TableRow>
@@ -194,6 +195,12 @@ export default function DosenCurations({
                                                     </span>
                                                     <ExternalLink className="size-3 shrink-0" />
                                                 </Link>
+                                                {work.supervisor ? (
+                                                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                                                        Pembimbing:{' '}
+                                                        {work.supervisor.name}
+                                                    </p>
+                                                ) : null}
                                                 {work.curation_note ? (
                                                     <p className="mt-1 truncate text-xs text-muted-foreground">
                                                         Catatan:{' '}
@@ -283,7 +290,7 @@ export default function DosenCurations({
             >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Catatan Revisi Media Skripsi</DialogTitle>
+                        <DialogTitle>Catatan Revisi Karya</DialogTitle>
                         <DialogDescription>
                             Berikan catatan perbaikan untuk{' '}
                             <strong>{rejectTarget?.title}</strong> agar
@@ -337,6 +344,6 @@ export default function DosenCurations({
 DosenCurations.layout = {
     breadcrumbs: [
         { title: 'Dashboard Dosen', href: dosen.dashboard() },
-        { title: 'Kurasi Skripsi', href: dosen.curations.index() },
+        { title: 'Persetujuan Karya', href: dosen.curations.index() },
     ],
 };

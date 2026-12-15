@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $user_id
  * @property int|null $category_id
+ * @property int|null $supervisor_id
  * @property string $title
  * @property string $slug
  * @property WorkType $type
@@ -44,6 +45,7 @@ class Work extends Model
     protected $fillable = [
         'user_id',
         'category_id',
+        'supervisor_id',
         'title',
         'slug',
         'type',
@@ -94,6 +96,14 @@ class Work extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function supervisor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'supervisor_id');
     }
 
     /**

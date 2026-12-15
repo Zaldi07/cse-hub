@@ -65,6 +65,7 @@ import type {
     CategoryItem,
     OrganizationItem,
     SkillItem,
+    SupervisorOption,
     User,
     WorkExperienceItem,
     WorkItem,
@@ -84,6 +85,7 @@ type TalentShowProps = {
     applications: ApplicationItem[];
     isOwner: boolean;
     categories: CategoryItem[];
+    supervisors: SupervisorOption[];
     workTypes: { value: WorkType; label: string }[];
 };
 
@@ -95,7 +97,7 @@ const curationVariantMap: Record<WorkItem['status'], StatusVariant> = {
 
 const curationLabelMap: Record<WorkItem['status'], string> = {
     approved: 'Disetujui',
-    pending: 'Menunggu Kurasi',
+    pending: 'Menunggu Persetujuan',
     rejected: 'Perlu Revisi',
 };
 
@@ -150,6 +152,7 @@ export default function TalentShow({
     applications,
     isOwner,
     categories,
+    supervisors,
     workTypes,
 }: TalentShowProps) {
     const [workDialogOpen, setWorkDialogOpen] = useState(false);
@@ -166,6 +169,7 @@ export default function TalentShow({
     const workForm = useForm<{
         title: string;
         category_id: string;
+        supervisor_id: string;
         type: WorkType;
         is_thesis: boolean;
         summary: string;
@@ -178,6 +182,7 @@ export default function TalentShow({
     }>({
         title: '',
         category_id: categories[0] ? String(categories[0].id) : '',
+        supervisor_id: supervisors[0] ? String(supervisors[0].id) : '',
         type: 'aplikasi_web',
         is_thesis: false,
         summary: '',
@@ -213,6 +218,7 @@ export default function TalentShow({
         workForm.setData({
             title: '',
             category_id: categories[0] ? String(categories[0].id) : '',
+            supervisor_id: supervisors[0] ? String(supervisors[0].id) : '',
             type: 'aplikasi_web',
             is_thesis: false,
             summary: '',
@@ -235,6 +241,13 @@ export default function TalentShow({
                 : categories[0]
                   ? String(categories[0].id)
                   : '',
+            supervisor_id: work.supervisor_id
+                ? String(work.supervisor_id)
+                : work.supervisor
+                  ? String(work.supervisor.id)
+                  : supervisors[0]
+                    ? String(supervisors[0].id)
+                    : '',
             type: work.type,
             is_thesis: work.is_thesis,
             summary: work.summary ?? '',
@@ -440,7 +453,7 @@ export default function TalentShow({
                                                     <img
                                                         src={
                                                             work.thumbnail_path ??
-                                                            '/images/landing/work-algovis.jpg'
+                                                            '/images/tumbnail/algovist.png'
                                                         }
                                                         alt={work.title}
                                                         className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -493,6 +506,16 @@ export default function TalentShow({
                                                             >
                                                                 {work.title}
                                                             </Link>
+                                                            {work.supervisor ? (
+                                                                <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                                                                    Pembimbing:{' '}
+                                                                    {
+                                                                        work
+                                                                            .supervisor
+                                                                            .name
+                                                                    }
+                                                                </p>
+                                                            ) : null}
                                                         </div>
                                                     </div>
 
@@ -1122,8 +1145,8 @@ export default function TalentShow({
                             {editingWork ? 'Edit Karya' : 'Tambah Karya Baru'}
                         </DialogTitle>
                         <DialogDescription>
-                            Media pembelajaran skripsi akan melalui kurasi dosen
-                            terlebih dahulu sebelum terbuka untuk unduhan
+                            Setiap karya yang diajukan akan ditinjau oleh dosen
+                            pembimbing terlebih dahulu sebelum tampil di katalog
                             publik.
                         </DialogDescription>
                     </DialogHeader>
@@ -1199,6 +1222,35 @@ export default function TalentShow({
                             </div>
                         </div>
 
+                        <div className="space-y-1.5">
+                            <Label>Dosen Pembimbing</Label>
+                            <Select
+                                value={workForm.data.supervisor_id}
+                                onValueChange={(value) =>
+                                    workForm.setData('supervisor_id', value)
+                                }
+                            >
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Pilih dosen pembimbing" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {supervisors.map((dosenItem) => (
+                                        <SelectItem
+                                            key={dosenItem.id}
+                                            value={String(dosenItem.id)}
+                                        >
+                                            {dosenItem.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {workForm.errors.supervisor_id ? (
+                                <p className="text-xs text-destructive">
+                                    {workForm.errors.supervisor_id}
+                                </p>
+                            ) : null}
+                        </div>
+
                         <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/40 p-3 text-xs">
                             <Checkbox
                                 checked={
@@ -1213,9 +1265,8 @@ export default function TalentShow({
                                 }
                             />
                             <span>
-                                Ini adalah <strong>Media Skripsi</strong> yang
-                                perlu dikurasi Dosen sebelum dapat diunduh
-                                publik.
+                                Tandai sebagai <strong>Media Skripsi</strong>{' '}
+                                (hasil tugas akhir mahasiswa).
                             </span>
                         </label>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Mahasiswa;
 
+use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Models\Work;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,6 +23,11 @@ class StoreWorkRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:160'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'supervisor_id' => [
+                'required',
+                'integer',
+                Rule::exists('users', 'id')->where('role', UserRole::Dosen->value),
+            ],
             'type' => ['required', Rule::enum(WorkType::class)],
             'is_thesis' => ['boolean'],
             'summary' => ['nullable', 'string', 'max:280'],

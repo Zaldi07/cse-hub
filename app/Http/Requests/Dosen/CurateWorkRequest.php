@@ -11,7 +11,10 @@ class CurateWorkRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('curate', Work::class) ?? false;
+        /** @var Work|null $work */
+        $work = $this->route('work');
+
+        return $work !== null && ($this->user()?->can('curate', $work) ?? false);
     }
 
     /**

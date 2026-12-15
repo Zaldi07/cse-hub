@@ -32,6 +32,12 @@ export type SkillItem = {
     users_count?: number;
 };
 
+export type SupervisorOption = {
+    id: number;
+    name: string;
+    nip?: string | null;
+};
+
 export type WorkItem = {
     id: number;
     title: string;
@@ -51,6 +57,12 @@ export type WorkItem = {
     curation_note: string | null;
     downloads_count: number;
     reviews_count?: number;
+    supervisor_id?: number | null;
+    supervisor?: SupervisorOption | null;
+    curator?: {
+        id: number;
+        name: string;
+    } | null;
     category?: CategoryItem | null;
     user?: {
         id: number;

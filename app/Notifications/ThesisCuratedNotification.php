@@ -30,14 +30,15 @@ class ThesisCuratedNotification extends Notification
     public function toArray(object $notifiable): array
     {
         $isApproved = $this->work->status === CurationStatus::Approved;
+        $label = $this->work->is_thesis ? 'Media skripsi' : 'Karya';
 
         return [
             'work_id' => $this->work->id,
             'work_slug' => $this->work->slug,
             'status' => $this->work->status->value,
             'title' => $isApproved
-                ? 'Media skripsi disetujui'
-                : 'Media skripsi perlu revisi',
+                ? "{$label} disetujui dosen pembimbing"
+                : "{$label} perlu revisi",
             'message' => $isApproved
                 ? "\"{$this->work->title}\" telah disetujui oleh {$this->curatorName} dan kini tampil di katalog publik."
                 : "\"{$this->work->title}\" memerlukan revisi dari {$this->curatorName}.",

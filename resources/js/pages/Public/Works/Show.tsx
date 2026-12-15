@@ -85,7 +85,7 @@ export default function WorkShow({
                             <img
                                 src={
                                     work.thumbnail_path ??
-                                    '/images/landing/work-algovis.jpg'
+                                    '/images/tumbnail/algovist.png'
                                 }
                                 alt={work.title}
                                 className="aspect-16/10 w-full object-cover"
@@ -292,22 +292,33 @@ export default function WorkShow({
                                             {work.category.name}
                                         </Badge>
                                     ) : null}
-                                    {work.is_thesis ? (
+                                    {work.status !== 'approved' ? (
                                         <StatusBadge
                                             variant={
-                                                work.status === 'approved'
-                                                    ? 'approved'
+                                                work.status === 'rejected'
+                                                    ? 'rejected'
                                                     : 'pending'
                                             }
-                                            showCheck={
-                                                work.status === 'approved'
-                                            }
                                         >
-                                            {work.status === 'approved'
-                                                ? 'Media Skripsi Terkurasi'
-                                                : 'Menunggu Kurasi'}
+                                            {work.status === 'rejected'
+                                                ? 'Perlu Revisi'
+                                                : 'Menunggu Persetujuan'}
                                         </StatusBadge>
-                                    ) : null}
+                                    ) : work.is_thesis ? (
+                                        <StatusBadge
+                                            variant="approved"
+                                            showCheck
+                                        >
+                                            Media Skripsi Disetujui
+                                        </StatusBadge>
+                                    ) : (
+                                        <StatusBadge
+                                            variant="approved"
+                                            showCheck
+                                        >
+                                            Disetujui Pembimbing
+                                        </StatusBadge>
+                                    )}
                                 </div>
 
                                 <h1 className="text-xl font-semibold tracking-tight text-foreground">
@@ -439,6 +450,17 @@ export default function WorkShow({
                                             </p>
                                         </div>
                                     </Link>
+
+                                    {work.supervisor ? (
+                                        <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2 text-xs">
+                                            <span className="text-muted-foreground">
+                                                Dosen Pembimbing:{' '}
+                                            </span>
+                                            <span className="font-medium text-foreground">
+                                                {work.supervisor.name}
+                                            </span>
+                                        </div>
+                                    ) : null}
                                 </div>
                             </CardContent>
                         </Card>

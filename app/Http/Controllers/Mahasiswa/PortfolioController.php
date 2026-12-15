@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mahasiswa;
 
 use App\Enums\CurationStatus;
+use App\Enums\UserRole;
 use App\Enums\WorkType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mahasiswa\UpdatePortfolioProfileRequest;
@@ -38,7 +39,7 @@ class PortfolioController extends Controller
         $user->load(['skills:id,name,slug']);
 
         $worksQuery = $user->works()
-            ->with(['category:id,name,slug'])
+            ->with(['category:id,name,slug', 'supervisor:id,name'])
             ->withCount('reviews')
             ->latest();
 
@@ -82,6 +83,7 @@ class PortfolioController extends Controller
             'applications' => $applications,
             'isOwner' => $isOwner,
             'categories' => $isOwner ? Category::query()->orderBy('name')->get(['id', 'name', 'slug']) : [],
+            'supervisors' => $isOwner ? User::query()->where('role', UserRole::Dosen)->orderBy('name')->get(['id', 'name', 'nip']) : [],
             'workTypes' => $isOwner ? $workTypes : [],
         ]);
     }

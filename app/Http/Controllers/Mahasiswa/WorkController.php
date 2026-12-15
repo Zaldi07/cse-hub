@@ -46,6 +46,7 @@ class WorkController extends Controller
         Work::create([
             'user_id' => $user->id,
             'category_id' => $validated['category_id'],
+            'supervisor_id' => $validated['supervisor_id'],
             'title' => $validated['title'],
             'slug' => $this->generateUniqueSlug($validated['title']),
             'type' => $validated['type'],
@@ -59,17 +60,16 @@ class WorkController extends Controller
             'primary_language' => $githubMeta['language'] ?? ($validated['primary_language'] ?? null),
             'github_stars' => $githubMeta['stars'] ?? 0,
             'github_synced_at' => $githubMeta ? now() : null,
-            'status' => $isThesis ? CurationStatus::Pending : CurationStatus::Approved,
-            'curated_at' => $isThesis ? null : now(),
+            'status' => CurationStatus::Pending,
+            'curated_by' => null,
+            'curated_at' => null,
         ]);
 
         return redirect()
             ->back()
             ->with('toast', [
                 'type' => 'success',
-                'message' => $isThesis
-                    ? 'Media skripsi ditambahkan dan menunggu kurasi dosen.'
-                    : 'Karya berhasil dipublikasikan ke portofolio.',
+                'message' => 'Karya berhasil diajukan dan menunggu persetujuan dosen pembimbing.',
             ]);
     }
 
@@ -95,17 +95,13 @@ class WorkController extends Controller
             $mediaFilePath = $request->file('media_file')?->store('works/media', 'local') ?: $mediaFilePath;
         }
 
-        $nextStatus = $work->status;
-        if ($isThesis && $work->status === CurationStatus::Rejected) {
-            $nextStatus = CurationStatus::Pending;
-        } elseif ($isThesis && ! $work->is_thesis) {
-            $nextStatus = CurationStatus::Pending;
-        } elseif (! $isThesis) {
-            $nextStatus = CurationStatus::Approved;
-        }
+        $supervisorChanged = (int) $validated['supervisor_id'] !== (int) $work->supervisor_id;
+        $needsReapproval = $work->status === CurationStatus::Rejected || $supervisorChanged;
+        $nextStatus = $needsReapproval ? CurationStatus::Pending : $work->status;
 
         $work->update([
             'category_id' => $validated['category_id'],
+            'supervisor_id' => $validated['supervisor_id'],
             'title' => $validated['title'],
             'type' => $validated['type'],
             'is_thesis' => $isThesis,
@@ -117,12 +113,19 @@ class WorkController extends Controller
             'repo_url' => $validated['repo_url'] ?? null,
             'primary_language' => $validated['primary_language'] ?? $work->primary_language,
             'status' => $nextStatus,
-            'curation_note' => $nextStatus === CurationStatus::Pending ? null : $work->curation_note,
+            'curation_note' => $needsReapproval ? null : $work->curation_note,
+            'curated_by' => $needsReapproval ? null : $work->curated_by,
+            'curated_at' => $needsReapproval ? null : $work->curated_at,
         ]);
 
         return redirect()
             ->back()
-            ->with('toast', ['type' => 'success', 'message' => 'Karya berhasil diperbarui.']);
+            ->with('toast', [
+                'type' => 'success',
+                'message' => $needsReapproval
+                    ? 'Karya diperbarui dan diajukan ulang untuk persetujuan dosen pembimbing.'
+                    : 'Karya berhasil diperbarui.',
+            ]);
     }
 
     public function destroy(Work $work): RedirectResponse

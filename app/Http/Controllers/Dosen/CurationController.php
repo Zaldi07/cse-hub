@@ -17,12 +17,27 @@ class CurationController extends Controller
 {
     public function index(Request $request): Response
     {
+        /** @var User $user */
+        $user = $request->user();
         $status = trim((string) $request->string('status', CurationStatus::Pending->value));
         $search = trim((string) $request->string('search'));
 
-        $query = Work::query()
-            ->where('is_thesis', true)
-            ->with(['user:id,name,username,nim,angkatan', 'category:id,name,slug', 'curator:id,name']);
+        $baseQuery = Work::query();
+
+        if (! $user->isAdmin()) {
+            $baseQuery->where(function ($q) use ($user): void {
+                $q->where('supervisor_id', $user->id)
+                    ->orWhereNull('supervisor_id');
+            });
+        }
+
+        $query = (clone $baseQuery)
+            ->with([
+                'user:id,name,username,nim,angkatan',
+                'category:id,name,slug',
+                'supervisor:id,name',
+                'curator:id,name',
+            ]);
 
         if ($status !== '' && $status !== 'all') {
             $query->where('status', $status);
@@ -38,9 +53,9 @@ class CurationController extends Controller
         return Inertia::render('Dosen/Curations', [
             'works' => $query->latest()->paginate(12)->withQueryString(),
             'counts' => [
-                'pending' => Work::query()->where('is_thesis', true)->where('status', CurationStatus::Pending)->count(),
-                'approved' => Work::query()->where('is_thesis', true)->where('status', CurationStatus::Approved)->count(),
-                'rejected' => Work::query()->where('is_thesis', true)->where('status', CurationStatus::Rejected)->count(),
+                'pending' => (clone $baseQuery)->where('status', CurationStatus::Pending)->count(),
+                'approved' => (clone $baseQuery)->where('status', CurationStatus::Approved)->count(),
+                'rejected' => (clone $baseQuery)->where('status', CurationStatus::Rejected)->count(),
             ],
             'filters' => [
                 'status' => $status,
@@ -68,7 +83,7 @@ class CurationController extends Controller
         }
 
         $message = $validated['status'] === CurationStatus::Approved->value
-            ? 'Media skripsi disetujui dan dipublikasikan ke katalog.'
+            ? 'Karya disetujui dan dipublikasikan ke katalog.'
             : 'Status dikembalikan ke mahasiswa dengan catatan revisi.';
 
         return redirect()

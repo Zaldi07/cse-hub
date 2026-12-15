@@ -59,7 +59,7 @@ export function AppSidebar() {
                       icon: Award,
                   },
                   {
-                      title: 'Kurasi Skripsi',
+                      title: 'Persetujuan Karya',
                       href: dosen.curations.index(),
                       icon: CheckSquare,
                   },
@@ -82,7 +82,7 @@ export function AppSidebar() {
                         icon: LayoutGrid,
                     },
                     {
-                        title: 'Kurasi Skripsi',
+                        title: 'Persetujuan Karya',
                         href: dosen.curations.index(),
                         icon: CheckSquare,
                     },

@@ -42,10 +42,7 @@ export function WorkShowcaseCard({ work, className }: WorkShowcaseCardProps) {
         >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border/60 bg-muted">
                 <img
-                    src={
-                        work.thumbnail_path ??
-                        '/images/landing/work-algovis.jpg'
-                    }
+                    src={work.thumbnail_path ?? '/images/tumbnail/algovist.png'}
                     alt={work.title}
                     draggable={false}
                     className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"

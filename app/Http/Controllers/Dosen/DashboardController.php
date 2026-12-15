@@ -21,10 +21,18 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $pendingCurations = Work::query()
-            ->where('is_thesis', true)
+        $worksBase = Work::query();
+
+        if (! $user->isAdmin()) {
+            $worksBase->where(function ($q) use ($user): void {
+                $q->where('supervisor_id', $user->id)
+                    ->orWhereNull('supervisor_id');
+            });
+        }
+
+        $pendingCurations = (clone $worksBase)
             ->where('status', CurationStatus::Pending)
-            ->with(['user:id,name,username,nim', 'category:id,name'])
+            ->with(['user:id,name,username,nim', 'category:id,name', 'supervisor:id,name'])
             ->latest()
             ->limit(5)
             ->get();
@@ -41,8 +49,8 @@ class DashboardController extends Controller
 
         return Inertia::render('Dosen/Dashboard', [
             'stats' => [
-                'pendingCurations' => Work::query()->where('is_thesis', true)->where('status', CurationStatus::Pending)->count(),
-                'approvedThesis' => Work::query()->where('is_thesis', true)->where('status', CurationStatus::Approved)->count(),
+                'pendingCurations' => (clone $worksBase)->where('status', CurationStatus::Pending)->count(),
+                'approvedThesis' => (clone $worksBase)->where('status', CurationStatus::Approved)->count(),
                 'openOpportunities' => Opportunity::query()->where('created_by', $user->id)->where('is_open', true)->count(),
                 'pendingApplicants' => Application::query()
                     ->where('status', ApplicationStatus::Pending)

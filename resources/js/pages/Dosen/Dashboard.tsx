@@ -49,13 +49,13 @@ export default function DosenDashboard({
                             Dashboard Dosen
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Ringkasan kurasi media skripsi, talenta riset, dan
-                            seleksi asisten praktikum.
+                            Ringkasan persetujuan karya mahasiswa bimbingan,
+                            talenta riset, dan seleksi asisten praktikum.
                         </p>
                     </div>
                     <Button asChild size="sm">
                         <Link href={dosen.curations.index()}>
-                            Buka Antrean Kurasi
+                            Buka Persetujuan Karya
                             <ArrowRight className="ml-1.5 size-3.5" />
                         </Link>
                     </Button>
@@ -64,7 +64,9 @@ export default function DosenDashboard({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardDescription>Menunggu Kurasi</CardDescription>
+                            <CardDescription>
+                                Menunggu Persetujuan
+                            </CardDescription>
                             <Clock className="size-4 text-amber-500" />
                         </CardHeader>
                         <CardContent>
@@ -76,7 +78,7 @@ export default function DosenDashboard({
 
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardDescription>Skripsi Terkurasi</CardDescription>
+                            <CardDescription>Karya Disetujui</CardDescription>
                             <CheckSquare className="size-4 text-primary" />
                         </CardHeader>
                         <CardContent>
@@ -116,11 +118,11 @@ export default function DosenDashboard({
                         <CardHeader className="flex flex-row items-center justify-between">
                             <div>
                                 <CardTitle className="text-base">
-                                    Antrean Kurasi Skripsi
+                                    Antrean Persetujuan Karya
                                 </CardTitle>
                                 <CardDescription>
-                                    Media pembelajaran yang menunggu tinjauan
-                                    dosen.
+                                    Karya mahasiswa bimbingan yang menunggu
+                                    tinjauan dosen pembimbing.
                                 </CardDescription>
                             </div>
                             <Button asChild variant="outline" size="sm">
@@ -132,8 +134,8 @@ export default function DosenDashboard({
                         <CardContent>
                             {pendingCurations.length === 0 ? (
                                 <p className="py-6 text-center text-xs text-muted-foreground">
-                                    Tidak ada media skripsi yang menunggu
-                                    kurasi.
+                                    Tidak ada karya mahasiswa yang menunggu
+                                    persetujuan.
                                 </p>
                             ) : (
                                 <div className="divide-y divide-border">

@@ -36,9 +36,21 @@ class WorkPolicy
         return $user->id === $work->user_id || $user->isAdmin();
     }
 
-    public function curate(User $user): bool
+    public function curate(User $user, ?Work $work = null): bool
     {
-        return $user->isDosen() || $user->isAdmin();
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if (! $user->isDosen()) {
+            return false;
+        }
+
+        if ($work === null) {
+            return true;
+        }
+
+        return $work->supervisor_id === null || $work->supervisor_id === $user->id;
     }
 
     public function download(User $user, Work $work): bool
