@@ -23,6 +23,11 @@ class WorkCatalogController extends Controller
         $categorySlug = trim((string) $request->string('category'));
         $type = trim((string) $request->string('type'));
         $onlyThesis = $request->boolean('thesis');
+        $sort = trim((string) $request->string('sort', 'terbaru'));
+
+        if (! in_array($sort, ['terbaru', 'populer', 'bintang'], true)) {
+            $sort = 'terbaru';
+        }
 
         $worksQuery = Work::query()
             ->where('status', CurationStatus::Approved)
@@ -50,8 +55,14 @@ class WorkCatalogController extends Controller
             $worksQuery->where('is_thesis', true);
         }
 
+        match ($sort) {
+            'populer' => $worksQuery->orderByDesc('downloads_count')->latest(),
+            'bintang' => $worksQuery->orderByDesc('github_stars')->orderByDesc('downloads_count'),
+            default => $worksQuery->latest(),
+        };
+
         return Inertia::render('Public/Works/Index', [
-            'works' => $worksQuery->latest()->paginate(12)->withQueryString(),
+            'works' => $worksQuery->paginate(12)->withQueryString(),
             'categories' => Category::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'workTypes' => collect(WorkType::cases())->map(fn (WorkType $item): array => [
                 'value' => $item->value,
@@ -62,6 +73,7 @@ class WorkCatalogController extends Controller
                 'category' => $categorySlug,
                 'type' => $type,
                 'thesis' => $onlyThesis,
+                'sort' => $sort,
             ],
         ]);
     }

@@ -41,10 +41,8 @@ import talent from '@/routes/talent';
 import works from '@/routes/works';
 
 const heroNavLinks = [
-    { label: 'Beranda', href: '#beranda' },
     { label: 'Tentang', href: '#tentang' },
     { label: 'Karya', href: '#karya' },
-    { label: 'Dampak', href: '#dampak' },
     { label: 'Talenta', href: '#talenta' },
     { label: 'Lowongan', href: '#lowongan' },
 ] as const;
@@ -124,7 +122,11 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             (entries) => {
                 const visible = entries.find((entry) => entry.isIntersecting);
                 if (visible?.target.id) {
-                    setActiveSection(`#${visible.target.id}`);
+                    const mappedId =
+                        visible.target.id === 'dampak'
+                            ? 'karya'
+                            : visible.target.id;
+                    setActiveSection(`#${mappedId}`);
                 }
             },
             { rootMargin: '-35% 0px -55% 0px' },

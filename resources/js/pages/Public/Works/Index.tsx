@@ -1,26 +1,25 @@
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    BadgeCheck,
-    BookOpen,
-    Download,
-    FolderGit2,
-    Search,
-    Star,
-} from 'lucide-react';
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { FolderGit2, RotateCcw, Search, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '@/components/cse/empty-state';
 import { SectionHeading } from '@/components/cse/section-heading';
-import { Badge } from '@/components/ui/badge';
+import { WorkShowcaseCard } from '@/components/cse/work-showcase-card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 import worksRoutes from '@/routes/works';
 import type { CategoryItem, WorkItem, WorkType } from '@/types';
 
 type PaginatedWorks = {
     data: WorkItem[];
+    last_page?: number;
     links: { url: string | null; label: string; active: boolean }[];
 };
 
@@ -33,15 +32,28 @@ type WorksIndexProps = {
         category: string;
         type: string;
         thesis: boolean;
+        sort?: string;
     };
 };
 
 export default function WorksIndex({
     works,
     categories,
+    workTypes,
     filters,
 }: WorksIndexProps) {
     const [search, setSearch] = useState(filters.search);
+    const isFirstRender = useRef(true);
+    const currentSort = filters.sort ?? 'terbaru';
+
+    const hasActiveFilters = Boolean(
+        search ||
+        filters.search ||
+        filters.category ||
+        filters.type ||
+        filters.thesis ||
+        currentSort !== 'terbaru',
+    );
 
     const applyFilters = (
         overrides: Partial<WorksIndexProps['filters']>,
@@ -54,184 +66,261 @@ export default function WorksIndex({
                     category: next.category || undefined,
                     type: next.type || undefined,
                     thesis: next.thesis ? '1' : undefined,
+                    sort:
+                        next.sort && next.sort !== 'terbaru'
+                            ? next.sort
+                            : undefined,
                 },
             }),
             {},
-            { preserveState: true, replace: true },
+            { preserveState: true, preserveScroll: true, replace: true },
         );
     };
 
-    const handleSearchSubmit = (event: FormEvent): void => {
-        event.preventDefault();
-        applyFilters({ search });
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+
+        if (search === filters.search) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            router.get(
+                worksRoutes.index.url({
+                    query: {
+                        search: search || undefined,
+                        category: filters.category || undefined,
+                        type: filters.type || undefined,
+                        thesis: filters.thesis ? '1' : undefined,
+                        sort:
+                            filters.sort && filters.sort !== 'terbaru'
+                                ? filters.sort
+                                : undefined,
+                    },
+                }),
+                {},
+                { preserveState: true, preserveScroll: true, replace: true },
+            );
+        }, 300);
+
+        return () => window.clearTimeout(timer);
+    }, [
+        search,
+        filters.search,
+        filters.category,
+        filters.type,
+        filters.thesis,
+        filters.sort,
+    ]);
+
+    const resetAllFilters = (): void => {
+        setSearch('');
+        router.get(
+            worksRoutes.index.url(),
+            {},
+            { preserveState: true, preserveScroll: true, replace: true },
+        );
     };
+
+    const categorySelectValue = filters.thesis
+        ? 'thesis'
+        : filters.category || 'all';
 
     return (
         <>
             <Head title="Katalog Karya & Media Skripsi | CSE.hub" />
 
             <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10 lg:py-12">
-                <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-                    <SectionHeading
-                        title={
-                            <>
-                                Katalog{' '}
-                                <span className="text-primary">
-                                    Karya &amp; Media Skripsi
-                                </span>
-                            </>
-                        }
-                        subtitle="Jelajahi aplikasi, gim edukasi, desain UI/UX, dan media pembelajaran terkurasi karya mahasiswa Pilkom UPI."
-                    />
+                <SectionHeading
+                    title={
+                        <>
+                            Katalog{' '}
+                            <span className="text-primary">
+                                Karya &amp; Media Skripsi
+                            </span>
+                        </>
+                    }
+                    subtitle="Jelajahi aplikasi, gim edukasi, desain UI/UX, dan media pembelajaran terkurasi karya mahasiswa Pilkom UPI."
+                />
 
-                    <form
-                        onSubmit={handleSearchSubmit}
-                        className="flex w-full max-w-sm items-center gap-2"
+                {/* Inline Search + Filter Inputs */}
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+                    <div className="relative flex-1 sm:min-w-[260px]">
+                        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari judul karya, bahasa, pembuat..."
+                            className="h-10 rounded-lg bg-card pr-9 pl-10 text-xs sm:text-sm"
+                        />
+                        {search ? (
+                            <button
+                                type="button"
+                                onClick={() => setSearch('')}
+                                aria-label="Bersihkan pencarian"
+                                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <X className="size-3.5" />
+                            </button>
+                        ) : null}
+                    </div>
+
+                    <Select
+                        value={categorySelectValue}
+                        onValueChange={(value) => {
+                            if (value === 'all') {
+                                applyFilters({ category: '', thesis: false });
+                            } else if (value === 'thesis') {
+                                applyFilters({ category: '', thesis: true });
+                            } else {
+                                applyFilters({
+                                    category: value,
+                                    thesis: false,
+                                });
+                            }
+                        }}
                     >
-                        <div className="relative flex-1">
-                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari judul, bahasa, pembuat..."
-                                className="h-10 rounded-lg bg-card pr-4 pl-10"
-                            />
-                        </div>
+                        <SelectTrigger className="w-full rounded-lg bg-card text-xs data-[size=default]:h-10 sm:w-[190px]">
+                            <SelectValue placeholder="Semua Kategori" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Semua Kategori</SelectItem>
+                            <SelectItem value="thesis">
+                                Media Skripsi Terkurasi
+                            </SelectItem>
+                            {categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.slug}>
+                                    {cat.name}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        value={filters.type || 'all'}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                type: value === 'all' ? '' : value,
+                            })
+                        }
+                    >
+                        <SelectTrigger className="w-full rounded-lg bg-card text-xs data-[size=default]:h-10 sm:w-[175px]">
+                            <SelectValue placeholder="Semua Jenis" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Semua Jenis</SelectItem>
+                            {workTypes.map((wt) => (
+                                <SelectItem key={wt.value} value={wt.value}>
+                                    {wt.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        value={currentSort}
+                        onValueChange={(value) => applyFilters({ sort: value })}
+                    >
+                        <SelectTrigger className="w-full rounded-lg bg-card text-xs data-[size=default]:h-10 sm:w-[170px]">
+                            <SelectValue placeholder="Urutkan" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="terbaru">Terbaru</SelectItem>
+                            <SelectItem value="populer">
+                                Unduhan Terbanyak
+                            </SelectItem>
+                            <SelectItem value="bintang">
+                                GitHub Stars
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    {hasActiveFilters ? (
                         <Button
-                            type="submit"
-                            className="h-10 rounded-lg px-5 text-xs font-semibold"
+                            type="button"
+                            variant="outline"
+                            onClick={resetAllFilters}
+                            className="h-10 gap-1.5 rounded-lg bg-card px-3.5 text-xs"
                         >
-                            Cari
+                            <RotateCcw className="size-3.5" />
+                            Reset
                         </Button>
-                    </form>
+                    ) : null}
                 </div>
 
-                <Tabs
-                    value={
-                        filters.thesis ? 'thesis' : filters.category || 'all'
-                    }
-                    onValueChange={(value) => {
-                        if (value === 'all') {
-                            applyFilters({ category: '', thesis: false });
-                        } else if (value === 'thesis') {
-                            applyFilters({ category: '', thesis: true });
-                        } else {
-                            applyFilters({ category: value, thesis: false });
-                        }
-                    }}
-                    className="mt-6"
-                >
-                    <TabsList className="h-auto flex-wrap justify-start">
-                        <TabsTrigger value="all">Semua Karya</TabsTrigger>
-                        <TabsTrigger value="thesis">
-                            <BookOpen className="size-3.5" />
-                            Media Skripsi
-                        </TabsTrigger>
-                        {categories.map((cat) => (
-                            <TabsTrigger key={cat.id} value={cat.slug}>
-                                {cat.name}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
-
+                {/* 4-Column Clean Showcase Grid */}
                 <div className="mt-8">
                     {works.data.length === 0 ? (
                         <EmptyState
                             icon={FolderGit2}
                             title="Karya tidak ditemukan"
                             description="Coba ubah kata kunci pencarian atau pilih kategori lain."
+                            action={
+                                hasActiveFilters ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={resetAllFilters}
+                                    >
+                                        Reset Semua Filter
+                                    </Button>
+                                ) : null
+                            }
                         />
                     ) : (
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                             {works.data.map((work) => (
-                                <Link
-                                    key={work.id}
-                                    href={worksRoutes.show.url(work.slug)}
-                                    className="group block"
-                                >
-                                    <Card className="h-full overflow-hidden py-0 transition-colors hover:border-primary/40">
-                                        <div className="aspect-16/10 w-full overflow-hidden border-b border-border bg-muted">
-                                            <img
-                                                src={
-                                                    work.thumbnail_path ??
-                                                    '/images/landing/work-algovis.jpg'
-                                                }
-                                                alt={work.title}
-                                                className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                                            />
-                                        </div>
-                                        <CardContent className="flex flex-col gap-2.5 p-4">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="text-[11px]"
-                                                >
-                                                    {work.category?.name ??
-                                                        'Karya'}
-                                                </Badge>
-                                                {work.is_thesis ? (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                                                        <BadgeCheck className="size-3.5" />
-                                                        Terkurasi
-                                                    </span>
-                                                ) : null}
-                                            </div>
-
-                                            <h3 className="line-clamp-1 text-base font-semibold text-foreground group-hover:text-primary">
-                                                {work.title}
-                                            </h3>
-
-                                            {work.summary ? (
-                                                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                                                    {work.summary}
-                                                </p>
-                                            ) : null}
-
-                                            <div className="mt-auto flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                                                <span className="truncate font-medium text-foreground/90">
-                                                    {work.user?.name}
-                                                </span>
-                                                <div className="flex items-center gap-3 font-mono tabular-nums">
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <Download className="size-3.5" />
-                                                        {work.downloads_count}
-                                                    </span>
-                                                    {work.github_stars > 0 ? (
-                                                        <span className="inline-flex items-center gap-1">
-                                                            <Star className="size-3.5" />
-                                                            {work.github_stars}
-                                                        </span>
-                                                    ) : null}
-                                                </div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </Link>
+                                <WorkShowcaseCard key={work.id} work={work} />
                             ))}
                         </div>
                     )}
                 </div>
 
+                {/* Pagination */}
                 {works.links.length > 3 ? (
-                    <div className="mt-8 flex flex-wrap justify-center gap-1.5">
-                        {works.links.map((link, index) => (
-                            <Button
-                                key={index}
-                                variant={link.active ? 'default' : 'outline'}
-                                size="sm"
-                                disabled={!link.url}
-                                onClick={() => {
-                                    if (link.url) {
-                                        router.visit(link.url);
-                                    }
-                                }}
-                                dangerouslySetInnerHTML={{
-                                    __html: link.label,
-                                }}
-                            />
-                        ))}
-                    </div>
+                    <nav
+                        aria-label="Navigasi halaman karya"
+                        className="mt-10 flex flex-wrap items-center justify-center gap-1.5"
+                    >
+                        {works.links.map((link, idx) => {
+                            const cleanLabel = link.label
+                                .replace('&laquo; Previous', 'Sebelumnya')
+                                .replace('Next &raquo;', 'Berikutnya')
+                                .replace('&laquo;', '‹')
+                                .replace('&raquo;', '›');
+
+                            if (!link.url) {
+                                return (
+                                    <span
+                                        key={idx}
+                                        className="inline-flex h-9 items-center justify-center rounded-lg border border-border/50 px-3 text-xs text-muted-foreground/50"
+                                    >
+                                        {cleanLabel}
+                                    </span>
+                                );
+                            }
+
+                            return (
+                                <Link
+                                    key={idx}
+                                    href={link.url}
+                                    preserveScroll
+                                    className={cn(
+                                        'inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-xs font-medium transition-colors',
+                                        link.active
+                                            ? 'border-primary bg-primary text-primary-foreground'
+                                            : 'border-border bg-card text-foreground hover:border-primary/40',
+                                    )}
+                                >
+                                    {cleanLabel}
+                                </Link>
+                            );
+                        })}
+                    </nav>
                 ) : null}
             </section>
         </>

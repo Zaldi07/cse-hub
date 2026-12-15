@@ -21,5 +21,22 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
+    expect(auth()->user()->hasVerifiedEmail())->toBeTrue();
     $response->assertRedirect('/karya');
+});
+
+test('new mahasiswa users can register and immediately open their portfolio without email verification', function () {
+    $response = $this->post(route('register.store'), [
+        'account_type' => 'mahasiswa',
+        'name' => 'Mahasiswa Baru',
+        'nim' => '2309991',
+        'angkatan' => 2023,
+        'email' => 'maba@upi.edu',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertAuthenticated();
+    expect(auth()->user()->hasVerifiedEmail())->toBeTrue();
+    $response->assertRedirect('/profil-saya');
 });

@@ -31,7 +31,7 @@ Route::get('/talenta', [TalentDirectoryController::class, 'index'])->name('talen
 Route::get('/talenta/{user:username}', [PortfolioController::class, 'show'])->name('profile.show');
 Route::get('/lowongan', [PublicOpportunityController::class, 'index'])->name('opportunities.index');
 
-Route::middleware(['auth', 'verified'])->group(function (): void {
+Route::middleware(['auth'])->group(function (): void {
     Route::get('/dashboard', function (Request $request) {
         /** @var User $user */
         $user = $request->user();

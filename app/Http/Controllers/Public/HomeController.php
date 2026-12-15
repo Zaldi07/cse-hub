@@ -18,17 +18,19 @@ class HomeController extends Controller
     {
         $works = Work::query()
             ->approved()
-            ->with(['user:id,name,username,nim,is_verified', 'category:id,name,slug'])
+            ->with(['user:id,name,username,nim,avatar,is_verified', 'category:id,name,slug'])
             ->orderByDesc('downloads_count')
-            ->limit(3)
+            ->limit(4)
             ->get();
 
         $talents = User::query()
             ->where('role', UserRole::Mahasiswa)
             ->select(['id', 'name', 'username', 'nim', 'angkatan', 'headline', 'avatar', 'is_verified'])
+            ->with(['skills:id,name,slug'])
             ->withCount([
                 'works as works_count' => fn ($q) => $q->where('status', CurationStatus::Approved),
                 'achievements as achievements_count',
+                'workExperiences as work_experiences_count',
             ])
             ->orderByDesc('works_count')
             ->orderBy('name')

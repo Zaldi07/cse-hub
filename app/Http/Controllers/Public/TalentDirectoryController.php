@@ -18,6 +18,11 @@ class TalentDirectoryController extends Controller
         $search = trim((string) $request->string('search'));
         $skillSlug = trim((string) $request->string('skill'));
         $angkatan = trim((string) $request->string('angkatan'));
+        $sort = trim((string) $request->string('sort', 'karya'));
+
+        if (! in_array($sort, ['karya', 'prestasi', 'terbaru', 'nama'], true)) {
+            $sort = 'karya';
+        }
 
         $talentsQuery = User::query()
             ->where('role', UserRole::Mahasiswa)
@@ -25,6 +30,7 @@ class TalentDirectoryController extends Controller
             ->withCount([
                 'works as works_count' => fn ($q) => $q->where('status', CurationStatus::Approved),
                 'achievements as achievements_count',
+                'workExperiences as work_experiences_count',
             ]);
 
         if ($search !== '') {
@@ -32,7 +38,8 @@ class TalentDirectoryController extends Controller
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('nim', 'like', "%{$search}%")
                     ->orWhere('headline', 'like', "%{$search}%")
-                    ->orWhere('bio', 'like', "%{$search}%");
+                    ->orWhere('bio', 'like', "%{$search}%")
+                    ->orWhereHas('skills', fn ($sq) => $sq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -44,6 +51,13 @@ class TalentDirectoryController extends Controller
             $talentsQuery->where('angkatan', (int) $angkatan);
         }
 
+        match ($sort) {
+            'prestasi' => $talentsQuery->orderByDesc('achievements_count')->orderByDesc('works_count')->orderBy('name'),
+            'terbaru' => $talentsQuery->orderByDesc('angkatan')->orderByDesc('id'),
+            'nama' => $talentsQuery->orderBy('name'),
+            default => $talentsQuery->orderByDesc('works_count')->orderByDesc('achievements_count')->orderBy('name'),
+        };
+
         $angkatanList = User::query()
             ->where('role', UserRole::Mahasiswa)
             ->whereNotNull('angkatan')
@@ -53,14 +67,23 @@ class TalentDirectoryController extends Controller
             ->values()
             ->all();
 
+        $skills = Skill::query()
+            ->withCount([
+                'users as users_count' => fn ($q) => $q->where('role', UserRole::Mahasiswa),
+            ])
+            ->orderByDesc('users_count')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
         return Inertia::render('Public/Talent/Index', [
-            'talents' => $talentsQuery->orderByDesc('works_count')->paginate(12)->withQueryString(),
-            'skills' => Skill::query()->orderBy('name')->get(['id', 'name', 'slug']),
+            'talents' => $talentsQuery->paginate(12)->withQueryString(),
+            'skills' => $skills,
             'angkatanList' => $angkatanList,
             'filters' => [
                 'search' => $search,
                 'skill' => $skillSlug,
                 'angkatan' => $angkatan,
+                'sort' => $sort,
             ],
         ]);
     }

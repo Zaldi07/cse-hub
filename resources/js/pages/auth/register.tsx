@@ -1,4 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
+import { GraduationCap, Users } from 'lucide-react';
+import { useState } from 'react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -6,12 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { cn } from '@/lib/utils';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
 };
+
+type AccountType = 'mahasiswa' | 'umum';
 
 export default function Register({ passwordRules }: Props) {
     const searchParams =
@@ -20,21 +25,77 @@ export default function Register({ passwordRules }: Props) {
             : null;
     const prefilledName = searchParams?.get('name') ?? '';
     const prefilledEmail = searchParams?.get('email') ?? '';
+    const [accountType, setAccountType] = useState<AccountType>('mahasiswa');
 
     return (
         <>
-            <Head title="Register" />
+            <Head title="Daftar Akun | CSE.hub" />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-5"
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <input
+                            type="hidden"
+                            name="account_type"
+                            value={accountType}
+                        />
+
+                        <div className="grid gap-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label>Daftar Sebagai</Label>
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setAccountType('mahasiswa')
+                                        }
+                                        className={cn(
+                                            'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                                            accountType === 'mahasiswa'
+                                                ? 'border-primary bg-primary/8 text-primary'
+                                                : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                                        )}
+                                    >
+                                        <GraduationCap className="size-4 shrink-0" />
+                                        <div>
+                                            <span className="block font-semibold">
+                                                Mahasiswa
+                                            </span>
+                                            <span className="text-[10px] opacity-80">
+                                                Portofolio &amp; CV ATS
+                                            </span>
+                                        </div>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setAccountType('umum')}
+                                        className={cn(
+                                            'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                                            accountType === 'umum'
+                                                ? 'border-primary bg-primary/8 text-primary'
+                                                : 'border-border bg-card text-muted-foreground hover:text-foreground',
+                                        )}
+                                    >
+                                        <Users className="size-4 shrink-0" />
+                                        <div>
+                                            <span className="block font-semibold">
+                                                Umum / Guru
+                                            </span>
+                                            <span className="text-[10px] opacity-80">
+                                                Unduh &amp; ulas karya
+                                            </span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Nama Lengkap</Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -44,38 +105,72 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="name"
                                     name="name"
                                     defaultValue={prefilledName}
-                                    placeholder="Full name"
+                                    placeholder="Nama lengkap Anda"
                                 />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
+                                <InputError message={errors.name} />
                             </div>
 
+                            {accountType === 'mahasiswa' ? (
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="nim">
+                                            NIM (Opsional)
+                                        </Label>
+                                        <Input
+                                            id="nim"
+                                            type="text"
+                                            name="nim"
+                                            tabIndex={2}
+                                            placeholder="2201940"
+                                        />
+                                        <InputError message={errors.nim} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="angkatan">
+                                            Angkatan (Opsional)
+                                        </Label>
+                                        <Input
+                                            id="angkatan"
+                                            type="number"
+                                            name="angkatan"
+                                            min={2000}
+                                            max={2100}
+                                            tabIndex={2}
+                                            placeholder="2022"
+                                        />
+                                        <InputError message={errors.angkatan} />
+                                    </div>
+                                </div>
+                            ) : null}
+
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">Alamat Email</Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     required
-                                    tabIndex={2}
+                                    tabIndex={3}
                                     autoComplete="email"
                                     name="email"
                                     defaultValue={prefilledEmail}
-                                    placeholder="email@example.com"
+                                    placeholder={
+                                        accountType === 'mahasiswa'
+                                            ? 'nama@upi.edu'
+                                            : 'nama@email.com'
+                                    }
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">Kata Sandi</Label>
                                 <PasswordInput
                                     id="password"
                                     required
-                                    tabIndex={3}
+                                    tabIndex={4}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    placeholder="Minimal 8 karakter"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -83,15 +178,15 @@ export default function Register({ passwordRules }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirm password
+                                    Konfirmasi Kata Sandi
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
                                     required
-                                    tabIndex={4}
+                                    tabIndex={5}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm password"
+                                    placeholder="Ulangi kata sandi"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -102,18 +197,18 @@ export default function Register({ passwordRules }: Props) {
                             <Button
                                 type="submit"
                                 className="mt-2 w-full"
-                                tabIndex={5}
+                                tabIndex={6}
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Create account
+                                Daftar Sekarang
                             </Button>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
-                            <TextLink href={login()} tabIndex={6}>
-                                Log in
+                            Sudah punya akun?{' '}
+                            <TextLink href={login()} tabIndex={7}>
+                                Masuk
                             </TextLink>
                         </div>
                     </>
@@ -124,6 +219,7 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    title: 'Buat Akun CSE.hub',
+    description:
+        'Daftar langsung tanpa perlu menunggu verifikasi email untuk mengakses portal.',
 };

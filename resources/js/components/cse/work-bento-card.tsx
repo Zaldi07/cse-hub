@@ -40,7 +40,9 @@ export function WorkBentoCard({
             <div
                 className={cn(
                     'relative w-full overflow-hidden bg-muted',
-                    featured ? 'min-h-[250px] flex-1' : 'h-44 lg:h-40',
+                    featured
+                        ? 'min-h-[200px] flex-1 lg:min-h-0'
+                        : 'h-36 lg:h-32',
                 )}
             >
                 <img
@@ -58,8 +60,8 @@ export function WorkBentoCard({
 
             <div
                 className={cn(
-                    'flex flex-col gap-2.5 border-t border-border bg-card',
-                    featured ? 'p-5' : 'p-4',
+                    'flex flex-col gap-2 border-t border-border bg-card',
+                    featured ? 'p-4' : 'p-3.5',
                 )}
             >
                 <div className="flex items-center justify-between gap-3">

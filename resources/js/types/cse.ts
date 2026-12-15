@@ -191,5 +191,6 @@ export type TalentProfileItem = {
     is_verified: boolean;
     works_count: number;
     achievements_count: number;
+    work_experiences_count?: number;
     skills: SkillItem[];
 };

@@ -19,7 +19,10 @@ export function TalentSection({ talents }: TalentSectionProps) {
             person.headline ?? 'Mahasiswa Pendidikan Ilmu Komputer FPMIPA UPI.',
         worksCount: person.works_count ?? 0,
         achievementsCount: person.achievements_count ?? 0,
-        image: person.avatar ?? '/images/landing/student-portrait.jpg',
+        experiencesCount: person.work_experiences_count ?? 0,
+        angkatan: person.angkatan,
+        skills: person.skills?.map((s) => s.name) ?? [],
+        image: person.avatar,
         verified: person.is_verified,
         href: profile.show.url(person.username ?? String(person.id)),
     }));
